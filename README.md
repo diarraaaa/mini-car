@@ -8,6 +8,8 @@ Build in stages. Don't start Stage 3 until Stage 1 drives reliably.
 
 Data flow: laptop (Python + OpenCV) -> Wi-Fi -> ESP32-CAM -> UART -> Arduino Uno -> L298N -> motors.
 
+Full architecture notes: [docs/architecture.md](docs/architecture.md).
+
 ---
 
 ## Stage 1 - Basic mobility
