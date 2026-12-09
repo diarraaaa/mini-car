@@ -1,0 +1,12 @@
+# Arduino build output
+build/
+*.hex
+*.elf
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
