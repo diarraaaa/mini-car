@@ -4,6 +4,10 @@ Differential-drive car: two independent motors. Going straight = both wheels sam
 
 Build in stages. Don't start Stage 3 until Stage 1 drives reliably.
 
+![System architecture](docs/architecture.png)
+
+Data flow: laptop (Python + OpenCV) -> Wi-Fi -> ESP32-CAM -> UART -> Arduino Uno -> L298N -> motors.
+
 ---
 
 ## Stage 1 - Basic mobility
