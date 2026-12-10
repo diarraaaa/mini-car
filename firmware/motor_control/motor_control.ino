@@ -18,12 +18,12 @@
 */
 
 // ---------- Pin map: Arduino Uno -> L298N ----------
-const uint8_t ENA = 9;    // PWM: left motor speed   (remove ENA jumper)
-const uint8_t IN1 = 7;    // left motor direction A
-const uint8_t IN2 = 6;    // left motor direction B
-const uint8_t ENB = 10;   // PWM: right motor speed  (remove ENB jumper)
-const uint8_t IN3 = 5;    // right motor direction A
-const uint8_t IN4 = 4;    // right motor direction B
+const uint8_t ENA = 9;    // PWM: left side speed    (remove ENA jumper)
+const uint8_t IN1 = 7;    // left side direction A
+const uint8_t IN2 = 6;    // left side direction B
+const uint8_t ENB = 10;   // PWM: right side speed   (remove ENB jumper)
+const uint8_t IN3 = 5;    // right side direction A
+const uint8_t IN4 = 4;    // right side direction B
 
 // ---------- Tunables ----------
 const uint8_t DEFAULT_SPEED = 150;

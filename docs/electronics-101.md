@@ -287,6 +287,8 @@ Two more terms you will meet:
 
 ## 8. Reading the Stage 1 wiring with understanding
 
+![Stage 1 wiring](wiring-stage1.svg)
+
 Now the table should explain itself:
 
 | Arduino | L298N | Why that pin |
@@ -305,6 +307,10 @@ And the power side:
   lives entirely on this side** and never touches the Arduino.
 - ENA/ENB jumper caps removed, or speed control does nothing (section 4).
 - Arduino powered by USB while you are at the desk. Simple and safe.
+
+If the diagram's conventions are unfamiliar — why some lines are thick,
+what a dot at a crossing means — see
+[reading-diagrams.md](reading-diagrams.md).
 
 ---
 

@@ -19,6 +19,14 @@ concepts behind Stage 1 — voltage and current, ground, why a motor needs a
 driver, the H-bridge, PWM — and ends with exercises you can do today with
 nothing but an Arduino and a USB cable.
 
+Then [docs/reading-diagrams.md](docs/reading-diagrams.md) for how to read
+pinouts, wiring diagrams, schematics and datasheets, and which of those
+actually matter for this project.
+
+**Stage 1 wiring diagram:**
+
+![Stage 1 wiring](docs/wiring-stage1.svg)
+
 What to buy, stage by stage: [docs/bom.md](docs/bom.md). Short version —
 Stage 1 needs no breadboard and no resistors, but it does need a soldering
 iron, because the motors ship with bare tabs.
