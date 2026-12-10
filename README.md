@@ -42,9 +42,35 @@ To add, remove or reorder chapters, edit the `CHAPTERS` list at the top of
 `localStorage`. It is per-browser and per-machine, and nothing is sent
 anywhere. Clearing your browser data resets it.
 
-## Publishing it
+## It is live
 
-If you ever make the repository public, GitHub Pages can serve this folder
-and give you a real URL. Settings → Pages, then point it at this directory
-on the `main` branch. It needs no build step on their side, because the
-HTML is committed.
+**https://diarraaaa.github.io/mini-car/**
+
+### How the deploy works, and how to update it
+
+GitHub Pages serves the **`gh-pages` branch**, whose root is a copy of this
+`site/` folder. To publish changes:
+
+```
+python site/build.py
+git add -A && git commit -m "..." && git push
+git subtree push --prefix=site origin gh-pages
+```
+
+That last line is the one that actually updates the live site. Pushing to
+`main` alone changes the repo but not the site.
+
+### Why it is done this way
+
+There is a workflow at `.github/workflows/deploy-site.yml` that would do
+all of this automatically on every push. It is currently **not running**,
+because GitHub Actions is disabled on this account:
+
+> The job was not started because your account is locked due to a billing
+> issue.
+
+Once that is resolved, the workflow takes over and the `git subtree push`
+step becomes unnecessary — switch Pages back to "GitHub Actions" as the
+source under Settings → Pages. Until then, the manual subtree push is the
+way, and it needs no Actions minutes at all.
+
