@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 408"
+     width="760" height="408" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img"
+     aria-label="Back-EMF and flyback diode">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6"
+          markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+  </marker>
+  <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3"
+          markerWidth="6" markerHeight="6">
+    <circle cx="3" cy="3" r="3" fill="context-stroke"/>
+  </marker>
+</defs>
+<rect width="760" height="408" fill="#ffffff"/>
+<text x="24" y="32" font-size="17" font-weight="700" text-anchor="start" fill="#1a1d23">Back-EMF: the spike you are already protected from</text><text x="24" y="51" font-size="12.5" font-weight="400" text-anchor="start" fill="#7b8491">A motor is a coil. Switch it off and the collapsing field kicks back, hard.</text>
+<rect x="24" y="76" width="340" height="212" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<rect x="44" y="94" width="88.19999999999999" height="20" rx="6" fill="#fff6e9" stroke="none" stroke-width="1.5"/><text x="88.1" y="108" font-size="11.5" font-weight="650" text-anchor="middle" fill="#b45309">Switch opens</text>
+<line x1="60" y1="250" x2="330" y2="250" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="60" y1="130" x2="60" y2="250" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<text x="54" y="254" font-size="10.5" font-weight="400" text-anchor="end" fill="#7b8491">0</text>
+<text x="54" y="180" font-size="10.5" font-weight="400" text-anchor="end" fill="#7b8491">6 V</text>
+<path d="M60 184 L170 184 L178 134 L188 244 L200 202 L220 248 L330 248" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="186" y="124" font-size="11.5" font-weight="650" text-anchor="middle" fill="#c0392b">hundreds of volts</text>
+<text x="115" y="176" font-size="11" font-weight="400" text-anchor="middle" fill="#7b8491">6 V</text>
+<text x="195.0" y="278" font-size="11.5" font-weight="400" text-anchor="middle" fill="#7b8491">from a 6 V supply</text>
+<rect x="388" y="76" width="348" height="212" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<rect x="408" y="94" width="246.6" height="20" rx="6" fill="#eaf4ea" stroke="none" stroke-width="1.5"/><text x="531.3" y="108" font-size="11.5" font-weight="650" text-anchor="middle" fill="#2f7d32">The flyback diode gives it a way out</text>
+<circle cx="500" cy="200" r="26" fill="#ffffff" stroke="#1a1d23" stroke-width="2.2"/>
+<text x="500" y="206" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1d23">M</text>
+<line x1="500" y1="174" x2="500" y2="148" stroke="#1a1d23" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="500" y1="226" x2="500" y2="252" stroke="#1a1d23" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="500" y1="148" x2="620" y2="148" stroke="#1a1d23" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="500" y1="252" x2="620" y2="252" stroke="#1a1d23" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="620" y1="148" x2="620" y2="176" stroke="#1a1d23" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="620" y1="224" x2="620" y2="252" stroke="#1a1d23" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M608 224 L632 224 L620 200 Z" fill="#2f7d32" stroke="#2f7d32" stroke-width="2" stroke-linejoin="round"/>
+<line x1="608" y1="198" x2="632" y2="198" stroke="#2f7d32" stroke-width="3" stroke-linecap="round"/>
+<text x="648" y="206" font-size="12" font-weight="650" text-anchor="start" fill="#2f7d32">diode</text>
+<path d="M560 148 l-28 0" fill="none" stroke="#2f7d32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M532 252 l28 0" fill="none" stroke="#2f7d32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="562" y="290" font-size="11.5" font-weight="400" text-anchor="middle" fill="#2f7d32">the spike loops round harmlessly</text>
+<rect x="24" y="306" width="712" height="70" rx="10" fill="#e4f1ef" stroke="#bcded9" stroke-width="1"/>
+<text x="48" y="335" font-size="14" font-weight="700" text-anchor="start" fill="#0f766e">Good news: your L298N board already has these.</text>
+<text x="48" y="358" font-size="12.5" font-weight="400" text-anchor="start" fill="#17514c">That little array of diodes on the board is exactly this. Nothing for you to add.</text>
+</svg>

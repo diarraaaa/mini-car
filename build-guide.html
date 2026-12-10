@@ -47,21 +47,21 @@ at different speeds or opposite directions.</p>
 <p>Build in stages. Don't start Stage 3 until Stage 1 drives reliably.</p>
 <p><img alt="System architecture" src="assets/architecture.png" /></p>
 <p>Data flow: laptop (Python + OpenCV) -&gt; Wi-Fi -&gt; ESP32-CAM -&gt; UART -&gt; Arduino Uno -&gt; L298N -&gt; motors.</p>
-<p>Full architecture notes: <a href="architecture.html">docs/architecture.md</a>.</p>
+<p>Full system design: <a href="architecture.html">the architecture notes</a>.</p>
 <p><strong>New to electronics? Start here:</strong>
-<a href="electronics-101.html">docs/electronics-101.md</a>. It explains the
+<a href="electronics-101.html">Electronics 101</a>. It explains the
 concepts behind Stage 1 — voltage and current, ground, why a motor needs a
 driver, the H-bridge, PWM — and ends with exercises you can do today with
 nothing but an Arduino and a USB cable.</p>
-<p>Then <a href="reading-diagrams.html">docs/reading-diagrams.md</a> for how to read
+<p>Then <a href="reading-diagrams.html">Reading diagrams</a> for how to read
 pinouts, wiring diagrams, schematics and datasheets, and which of those
 actually matter for this project.</p>
 <p><strong>Stage 1 wiring diagram:</strong></p>
 <p><img alt="Stage 1 wiring" src="assets/wiring-stage1.svg" /></p>
-<p>What to buy, stage by stage: <a href="bom.html">docs/bom.md</a>. Short version —
+<p>What to buy, stage by stage: <a href="bom.html">the parts list</a>. Short version —
 Stage 1 needs no breadboard and no resistors, but it does need a soldering
 iron, because the motors ship with bare tabs.</p>
-<p><strong>Interactive 3D layout:</strong> open <a href="3d/electronics.html">docs/3d/electronics.html</a>
+<p><strong>Interactive 3D layout:</strong> open <a href="3d/electronics.html">the 3D model</a>
 in a browser. Drag to turn, scroll to zoom, and use the checkboxes to show
 or hide each part. Dimensions come from the published board sizes, so treat
 them as close but not exact; the parts are built from primitives, not real
@@ -71,7 +71,7 @@ CAD models. It loads three.js from a CDN, so it needs internet.</p>
 <h3 id="concepts">Concepts</h3>
 <ul>
 <li><strong>L298N</strong> is a motor driver: it switches motor power using the Arduino's logic signals. Each <em>channel</em> needs 3 pins: two direction pins (IN1/IN2 for left, IN3/IN4 for right) and one PWM "enable" pin (ENA/ENB) that sets speed.</li>
-<li><strong>Two channels, four motors.</strong> The driver has two channels, so each one carries a whole side: the two left motors in parallel, and the two right motors in parallel. Watch the current — see <a href="architecture.html">docs/architecture.md</a> section 2.1.</li>
+<li><strong>Two channels, four motors.</strong> The driver has two channels, so each one carries a whole side: the two left motors in parallel, and the two right motors in parallel. Watch the current — see <a href="architecture.html">the architecture notes</a> section 2.1.</li>
 <li><strong>Direction table</strong> for one motor:</li>
 </ul>
 <table>

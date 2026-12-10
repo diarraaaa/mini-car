@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 412"
+     width="780" height="412" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img"
+     aria-label="Voltage, current and resistance">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6"
+          markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+  </marker>
+  <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3"
+          markerWidth="6" markerHeight="6">
+    <circle cx="3" cy="3" r="3" fill="context-stroke"/>
+  </marker>
+</defs>
+<rect width="780" height="412" fill="#ffffff"/>
+<text x="24" y="32" font-size="17" font-weight="700" text-anchor="start" fill="#1a1d23">Voltage, current and resistance</text><text x="24" y="51" font-size="12.5" font-weight="400" text-anchor="start" fill="#7b8491">The water picture. Pressure pushes, the narrow part resists, and what flows is the current.</text>
+<rect x="40" y="92" width="112" height="150" rx="6" fill="#dceaf6" stroke="#1565c0" stroke-width="2"/>
+<path d="M40 112 q14 -7 28 0 t28 0 t28 0 t28 0" fill="none" stroke="#1565c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="52" y1="128" x2="140" y2="128" stroke="#b7d4ea" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="52" y1="146" x2="140" y2="146" stroke="#b7d4ea" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="52" y1="164" x2="140" y2="164" stroke="#b7d4ea" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="52" y1="182" x2="140" y2="182" stroke="#b7d4ea" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="52" y1="200" x2="140" y2="200" stroke="#b7d4ea" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="52" y1="218" x2="140" y2="218" stroke="#b7d4ea" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="96" y1="112" x2="96" y2="244" stroke="#1565c0" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path d="M96 236 L96 120" fill="none" stroke="#1565c0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="96" y="268" font-size="12" font-weight="700" text-anchor="middle" fill="#1565c0">VOLTAGE</text>
+<text x="96" y="285" font-size="11.5" font-weight="400" text-anchor="middle" fill="#7b8491">how hard it pushes</text>
+<text x="96" y="302" font-size="11.5" font-weight="400" text-anchor="middle" fill="#7b8491" font-family="'SF Mono', Consolas, 'Liberation Mono', monospace">volts (V)</text>
+<path d="M152 150 L300 150 L336 168 L404 168 L440 150 L600 150 L600 208 L440 208 L404 190 L336 190 L300 208 L152 208 Z" fill="#eaf3fa" stroke="none"/>
+<path d="M152 150 L300 150 L336 168 L404 168 L440 150 L600 150" fill="none" stroke="#4a5260" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M152 208 L300 208 L336 190 L404 190 L440 208 L600 208" fill="none" stroke="#4a5260" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M200 179 l26 0" fill="none" stroke="#1565c0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M250 179 l26 0" fill="none" stroke="#1565c0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M500 179 l26 0" fill="none" stroke="#1565c0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M550 179 l26 0" fill="none" stroke="#1565c0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M348 179 l44 0" fill="none" stroke="#1565c0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="318" y="214" width="104" height="0" rx="0" fill="none" stroke="none" stroke-width="1.5"/>
+<line x1="370" y1="196" x2="370" y2="236" stroke="#b45309" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="4 4"/>
+<text x="370" y="254" font-size="12" font-weight="700" text-anchor="middle" fill="#b45309">RESISTANCE</text>
+<text x="370" y="271" font-size="11.5" font-weight="400" text-anchor="middle" fill="#7b8491">the pinch in the pipe</text>
+<text x="370" y="288" font-size="11.5" font-weight="400" text-anchor="middle" fill="#7b8491" font-family="'SF Mono', Consolas, 'Liberation Mono', monospace">ohms (Ω)</text>
+<text x="612" y="173" font-size="12" font-weight="700" text-anchor="start" fill="#0f766e">CURRENT</text>
+<text x="612" y="190" font-size="11.5" font-weight="400" text-anchor="start" fill="#7b8491">what actually flows</text>
+<text x="612" y="207" font-size="11.5" font-weight="400" text-anchor="start" fill="#7b8491" font-family="'SF Mono', Consolas, 'Liberation Mono', monospace">amps (A)</text>
+<rect x="40" y="318" width="700" height="74" rx="10" fill="#f6f8fa" stroke="#d8dde4" stroke-width="1"/>
+<text x="64" y="348" font-size="22" font-weight="700" text-anchor="start" fill="#1a1d23" font-family="'SF Mono', Consolas, 'Liberation Mono', monospace">V = I × R</text>
+<line x1="196" y1="330" x2="196" y2="378" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<text x="220" y="342" font-size="14" font-weight="650" text-anchor="start" fill="#1a1d23">You supply the voltage. The load decides the current.</text>
+<text x="220" y="365" font-size="12.5" font-weight="400" text-anchor="start" fill="#4a5260">A 6 V battery does not push amps in. It holds 6 V, and the motor takes what it needs.</text>
+</svg>

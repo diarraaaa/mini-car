@@ -57,6 +57,7 @@ being a magic spell you copy.</p>
 <hr />
 <h2 id="1-the-three-quantities">1. The three quantities</h2>
 <p>Electricity is easiest to picture as water in pipes.</p>
+<p><img alt="Voltage, current and resistance as water in a pipe" src="assets/figures/water-analogy.svg" /></p>
 <table>
 <thead>
 <tr>
@@ -102,6 +103,7 @@ the voltage sags or something burns.</p>
 <h2 id="2-circuits-are-loops-and-that-is-what-ground-means">2. Circuits are loops, and that is what ground means</h2>
 <p>Current has to flow out of a source and back to it. A wire that goes
 somewhere and stops does nothing. Every circuit is a complete loop.</p>
+<p><img alt="A circuit is a loop, and ground is the shared zero" src="assets/figures/shared-ground.svg" /></p>
 <p>The return path is called <strong>ground</strong> (GND). On your car, every board's
 ground connects together, and that shared connection does two jobs:</p>
 <ol>
@@ -124,6 +126,7 @@ forgetting it causes symptoms that look like software bugs.</strong></p>
 <hr />
 <h2 id="3-why-the-arduino-cannot-drive-a-motor">3. Why the Arduino cannot drive a motor</h2>
 <p>Here is the whole reason the L298N exists.</p>
+<p><img alt="Pin current versus motor current, drawn to scale" src="assets/figures/current-scale.svg" /></p>
 <table>
 <thead>
 <tr>
@@ -173,21 +176,9 @@ instructions from the side.</p>
 <p>To make a DC motor spin the other way, you <strong>reverse the polarity</strong> across
 it. Swap its two wires and it runs backwards.</p>
 <p>Obviously you cannot swap wires while driving. So the driver contains four
-electronic switches arranged in an H shape, with the motor as the crossbar:</p>
-<pre><code>            +V (from battery)
-             |
-       +-----+-----+
-       |           |
-      S1          S3
-       |           |
-       +---[ M ]---+
-       |           |
-      S2          S4
-       |           |
-       +-----+-----+
-             |
-            GND
-</code></pre>
+electronic switches arranged in an H shape, with the motor as the crossbar.
+Which pair you close decides which way the current crosses the motor:</p>
+<p><img alt="The H-bridge in forward, reverse and shoot-through" src="assets/figures/h-bridge.svg" /></p>
 <table>
 <thead>
 <tr>
@@ -273,13 +264,9 @@ code. Remove them, wire those pins to the Arduino, and you control speed.</p>
 <code>digitalWrite(pin, 2.5)</code>.</p>
 <p>So how do you run a motor at half speed? You switch the pin on and off very
 fast — about 490 times a second on the Uno — and vary the fraction of time
-it spends on. That fraction is the <strong>duty cycle</strong>.</p>
-<pre><code>100%  ████████████████████   always on    full speed
- 75%  ███████░███████░████                
- 50%  ██░░██░░██░░██░░██░░   half the time  about half speed
- 25%  █░░░█░░░█░░░█░░░█░░░  
-  0%  ░░░░░░░░░░░░░░░░░░░░   always off   stopped
-</code></pre>
+it spends on. That fraction is the <strong>duty cycle</strong>. The dashed line is the
+average the motor actually feels:</p>
+<p><img alt="PWM waveforms at 25, 50 and 100 percent duty cycle" src="assets/figures/pwm.svg" /></p>
 <p>The motor's own inertia smooths this into steady motion; it physically
 cannot start and stop 490 times a second. It just feels an average.</p>
 <p>In code: <code>analogWrite(pin, 0..255)</code>, where 255 is 100%. The name is
@@ -300,10 +287,8 @@ in the useless range. Find your real value experimentally and set it.</p>
 <h2 id="6-the-power-problems-you-will-actually-hit">6. The power problems you will actually hit</h2>
 <h3 id="voltage-drop-across-the-driver">Voltage drop across the driver</h3>
 <p>The L298N is an old design built from bipolar transistors, and its switches
-are not perfect. They <strong>drop roughly 2 V</strong>.</p>
-<p>With a 4 × AA pack:</p>
-<pre><code>6 V battery − 2 V lost in the L298N = about 4 V reaching the motors
-</code></pre>
+are not perfect. They <strong>drop roughly 2 V</strong>:</p>
+<p><img alt="Two of six volts lost in the driver, four reach the motors" src="assets/figures/voltage-drop.svg" /></p>
 <p>That is why the BOM flags 4 × AA as marginal for four motors. It is also
 where the heat comes from: those 2 V times the current are turned into
 warmth in that black heatsink. At 2 A that is about 4 watts of heat.</p>
@@ -313,6 +298,7 @@ This is the single best upgrade if the car feels weak.</p>
 <p>When motors kick in, they yank a large current. The battery's voltage dips
 for a moment. If the Arduino is fed from the same sagging supply and the
 voltage falls below its minimum, it <strong>reboots</strong> — mid-drive.</p>
+<p><img alt="Supply voltage dipping below the reset threshold" src="assets/figures/brownout.svg" /></p>
 <p>The symptom is a car that restarts whenever it starts moving, which looks
 exactly like a software crash. It is not. Fixes: a stronger battery,
 separate supplies for logic and motors, and the capacitors below.</p>
@@ -328,6 +314,7 @@ This is why the BOM says to solder them on while you have the iron out.</p>
 When the driver switches a motor off, the collapsing magnetic field
 produces a brief high-voltage spike in the opposite direction — hundreds of
 volts, from a 6 V supply.</p>
+<p><img alt="The switch-off spike, and the diode that absorbs it" src="assets/figures/flyback.svg" /></p>
 <p>Left unhandled, this destroys switching transistors. It is handled by
 <strong>flyback diodes</strong>, which give the spike a harmless path.</p>
 <p><strong>Good news: the L298N board already has them.</strong> That diode array on the
@@ -409,7 +396,7 @@ also say 115200.</p>
 </ul>
 <p>If the diagram's conventions are unfamiliar — why some lines are thick,
 what a dot at a crossing means — see
-<a href="reading-diagrams.html">reading-diagrams.md</a>.</p>
+<a href="reading-diagrams.html">Reading diagrams</a>.</p>
 <hr />
 <h2 id="9-what-to-actually-do-in-order">9. What to actually do, in order</h2>
 <h3 id="today-arduino-and-usb-cable-only-no-other-parts">Today — Arduino and USB cable only, no other parts</h3>
@@ -455,7 +442,7 @@ what a dot at a crossing means — see
 <ol start="7">
 <li>One motor on the bench, not on the car. Battery, L298N, one motor. Check
    it spins both ways.</li>
-<li>Measure stall current while you are there (<a href="bom.html">bom.md</a>). You need
+<li>Measure stall current while you are there (<a href="bom.html">the parts list</a>). You need
    this number.</li>
 <li>Solder wires and capacitors to all four motors. Assemble the chassis.</li>
 <li>All four motors, wheels <strong>off the ground</strong>, running the full test plan

@@ -134,7 +134,7 @@ next to the spinning gearbox.</p>
 </table>
 <p>A few cents, and they let you watch the firmware's direction logic and PWM
 on the bench before any motor or battery is involved. See
-<a href="electronics-101.html">electronics-101.md</a> section 9. An LED must always have
+<a href="electronics-101.html">Electronics 101</a> section 9. An LED must always have
 a resistor in series with it — on its own it draws more than an Arduino pin
 can give and burns out.</p>
 <h3 id="motor-noise-capacitors-cheap-and-worth-doing-now">Motor noise capacitors — cheap, and worth doing now</h3>
@@ -226,12 +226,7 @@ up does the same job and survives vibration better.</p>
   That is only 0.3 V of margin, so it works but is not generous. If you see
   corrupted characters, that line is the first suspect.</li>
 </ul>
-<pre><code>  Uno TX (5V) ----[ 1k ]----+---- ESP32-CAM RX (3.3V)
-                            |
-                          [ 2k ]
-                            |
-                           GND
-</code></pre>
+<p><img alt="The two-resistor divider, 5 V down to 3.3 V" src="assets/figures/resistor-divider.svg" /></p>
 <p>A <strong>4-channel logic level converter module</strong> (BSS138 or TXS0108E, about the
 price of a coffee) replaces the divider, works in both directions, and
 removes the marginal-threshold worry on the other line. If you are buying
@@ -284,7 +279,7 @@ lot of fiddling.</p>
 <p>The ESP32-CAM pulls bursts of several hundred mA when the camera and Wi-Fi
 are both active. Do not run it from the Arduino's 5 V pin — the Arduino's
 regulator cannot supply that, and the dips will crash the camera.</p>
-<p>See <a href="architecture.html">architecture.md</a> section 6 for the full power layout,
+<p>See <a href="architecture.html">the architecture notes</a> section 6 for the full power layout,
 and section 2.1 for why four motors on one L298N is the open question.</p>
 <hr />
 <h2 id="test-equipment">Test equipment</h2>
@@ -350,7 +345,7 @@ exactly why it is worth measuring your own rather than trusting a figure.</p>
 <p><strong>Why it decides the driver question.</strong> Two motors in parallel on one L298N
 channel draw the sum of their currents. If one stalls at 1.2 A, that
 channel sees 2.4 A in the worst case, against the L298N's ~2 A rating. That
-is the whole argument in <a href="architecture.html">architecture.md</a> section 2.1,
+is the whole argument in <a href="architecture.html">the architecture notes</a> section 2.1,
 and it turns on a number you do not have yet.</p>
 <p><strong>How to measure it:</strong></p>
 <ol>

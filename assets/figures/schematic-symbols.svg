@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470"
+     width="800" height="470" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img"
+     aria-label="Schematic symbols">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6"
+          markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+  </marker>
+  <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3"
+          markerWidth="6" markerHeight="6">
+    <circle cx="3" cy="3" r="3" fill="context-stroke"/>
+  </marker>
+</defs>
+<rect width="800" height="470" fill="#ffffff"/>
+<text x="24" y="32" font-size="17" font-weight="700" text-anchor="start" fill="#1a1d23">The symbols you will actually meet</text><text x="24" y="51" font-size="12.5" font-weight="400" text-anchor="start" fill="#7b8491">Not the whole alphabet — just the ones in this project's circuits.</text>
+<rect x="32.0" y="70" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="58.0" y1="114" x2="74.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="118.0" y1="114" x2="134.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<path d="M74.0 114 L77.66666666666667 103 L85.0 125 L92.33333333333333 103 L99.66666666666667 125 L107.0 103 L114.33333333333334 125 L118.0 114" fill="none" stroke="#1a1d23" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="96.0" y="154" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">Resistor</text>
+<text x="96.0" y="170" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">limits current</text>
+<rect x="184.0" y="70" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="204.0" y1="114" x2="242.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="254.0" y1="114" x2="292.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="242.0" y1="97" x2="242.0" y2="131" stroke="#1a1d23" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="254.0" y1="97" x2="254.0" y2="131" stroke="#1a1d23" stroke-width="2.6" stroke-linecap="round"/>
+<text x="248.0" y="154" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">Capacitor</text>
+<text x="248.0" y="170" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">stores a little charge</text>
+<rect x="336.0" y="70" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="356.0" y1="114" x2="393.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="409.0" y1="114" x2="444.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="393.0" y1="97" x2="393.0" y2="131" stroke="#1a1d23" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M416.0 97 q -14 17 0 34" fill="none" stroke="#1a1d23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="382.0" y="92" font-size="14" font-weight="700" text-anchor="middle" fill="#c0392b">+</text>
+<text x="400.0" y="154" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">Polarised cap</text>
+<text x="400.0" y="170" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">+ leg matters</text>
+<rect x="488.0" y="70" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="520.0" y1="114" x2="536.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="568.0" y1="114" x2="584.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<path d="M538.0 99 L564.0 114 L538.0 129 Z" fill="#1a1d23" stroke="#1a1d23" stroke-width="2" stroke-linejoin="round"/>
+<line x1="564.0" y1="98" x2="564.0" y2="130" stroke="#1a1d23" stroke-width="2.8" stroke-linecap="round"/>
+<text x="552.0" y="154" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">Diode</text>
+<text x="552.0" y="170" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">one-way valve</text>
+<rect x="640.0" y="70" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="672.0" y1="114" x2="688.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="720.0" y1="114" x2="736.0" y2="114" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<path d="M690.0 99 L716.0 114 L690.0 129 Z" fill="#1a1d23" stroke="#1a1d23" stroke-width="2" stroke-linejoin="round"/>
+<line x1="716.0" y1="98" x2="716.0" y2="130" stroke="#1a1d23" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M698.0 94 l12 -13" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M709.0 94 l12 -13" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="704.0" y="154" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">LED</text>
+<text x="704.0" y="170" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">diode that glows</text>
+<rect x="32.0" y="194" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="52.0" y1="238" x2="79.0" y2="238" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="113.0" y1="238" x2="140.0" y2="238" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="79.0" y1="220" x2="79.0" y2="256" stroke="#1a1d23" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="89.0" y1="229" x2="89.0" y2="247" stroke="#1a1d23" stroke-width="5" stroke-linecap="round"/>
+<line x1="99.0" y1="220" x2="99.0" y2="256" stroke="#1a1d23" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="109.0" y1="229" x2="109.0" y2="247" stroke="#1a1d23" stroke-width="5" stroke-linecap="round"/>
+<text x="74.0" y="214" font-size="13" font-weight="700" text-anchor="middle" fill="#1a1d23">+</text>
+<text x="116.0" y="214" font-size="13" font-weight="700" text-anchor="middle" fill="#1a1d23">−</text>
+<text x="96.0" y="278" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">Battery</text>
+<text x="96.0" y="294" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">long plate is +</text>
+<rect x="184.0" y="194" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="213.0" y1="238" x2="229.0" y2="238" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="267.0" y1="238" x2="283.0" y2="238" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<circle cx="248.0" cy="238" r="19" fill="#ffffff" stroke="#1a1d23" stroke-width="2.2"/>
+<text x="248.0" y="244" font-size="15" font-weight="700" text-anchor="middle" fill="#1a1d23">M</text>
+<text x="248.0" y="278" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">Motor</text>
+<rect x="336.0" y="194" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="356.0" y1="238" x2="383.0" y2="238" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<line x1="417.0" y1="238" x2="444.0" y2="238" stroke="#1a1d23" stroke-width="2" stroke-linecap="round"/>
+<circle cx="383.0" cy="238" r="3.4" fill="#1a1d23" stroke="none" stroke-width="2"/>
+<circle cx="417.0" cy="238" r="3.4" fill="#1a1d23" stroke="none" stroke-width="2"/>
+<line x1="383.0" y1="238" x2="414.0" y2="219" stroke="#1a1d23" stroke-width="2.4" stroke-linecap="round"/>
+<text x="400.0" y="278" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">Switch</text>
+<text x="400.0" y="294" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">drawn open</text>
+<rect x="488.0" y="194" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="552.0" y1="216" x2="552.0" y2="240" stroke="#1a1d23" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="536.0" y1="240" x2="568.0" y2="240" stroke="#1a1d23" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="541.5" y1="247" x2="562.5" y2="247" stroke="#1a1d23" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="547.0" y1="254" x2="557.0" y2="254" stroke="#1a1d23" stroke-width="2.4" stroke-linecap="round"/>
+<text x="552.0" y="278" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">Ground</text>
+<text x="552.0" y="294" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">the shared 0 V</text>
+<rect x="640.0" y="194" width="138" height="110" rx="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1"/>
+<line x1="660.0" y1="238" x2="702.0" y2="238" stroke="#b87333" stroke-width="2.2" stroke-linecap="round"/>
+<rect x="702.0" y="226" width="50" height="24" rx="5" fill="#e4f1ef" stroke="#0f766e" stroke-width="1.4"/>
+<text x="727.0" y="243" font-size="12" font-weight="650" text-anchor="middle" fill="#0f766e" font-family="'SF Mono', Consolas, 'Liberation Mono', monospace">+5V</text>
+<text x="704.0" y="278" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1a1d23">Net label</text>
+<text x="704.0" y="294" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">same name = joined</text>
+<rect x="30" y="346" width="740" height="96" rx="10" fill="#f6f8fa" stroke="#d8dde4" stroke-width="1"/>
+<text x="54" y="374" font-size="13.5" font-weight="700" text-anchor="start" fill="#1a1d23">Two conventions that confuse everyone at first</text>
+<text x="54" y="398" font-size="12.5" font-weight="400" text-anchor="start" fill="#4a5260">• Every ground symbol on a page is the same net, even with no wire drawn between them.</text>
+<text x="54" y="420" font-size="12.5" font-weight="400" text-anchor="start" fill="#4a5260">• A wire ending in a name, going nowhere, is not a mistake. The name is the connection.</text>
+</svg>

@@ -54,7 +54,7 @@ four wheels, no caster.</p>
 <p>The diagram above still shows the 2WD layout and one camera. The parts and
 data flow are unchanged; only the number of motors and the added
 rangefinder differ. For the current physical layout, open the interactive
-3D view in <a href="3d/electronics.html">3d/electronics.html</a>.</p>
+3D view in <a href="3d/electronics.html">the 3D model</a>.</p>
 <h2 id="1-goals">1. Goals</h2>
 <ul>
 <li>Skid steer on four driven wheels. The two left wheels act as one side, the
@@ -276,7 +276,7 @@ a divider on ECHO.</p>
 <li><strong>Common ground</strong> between battery, L298N, Uno and ESP32-CAM. Required.</li>
 <li><strong>Uno</strong> powered from USB during bench tests. When running from the battery, decide between the L298N 5 V output and a separate regulator; do not connect both.</li>
 <li><strong>ESP32-CAM</strong> powered from a dedicated 5 V buck converter, not from the Uno's 5 V pin. The camera and Wi-Fi draw bursts of several hundred mA.</li>
-<li><strong>Logic levels:</strong> the divider goes on the <strong>Uno TX -&gt; ESP32 RX</strong> line (5 V down to 3.3 V), not the other way. The ESP32's 3.3 V output clears the Uno's 3.0 V input threshold, so that direction connects directly, with little margin. See <a href="bom.html">bom.md</a> for the resistor values and the alternative level-converter module. Do not flash the ESP32 while the Uno is wired to the link pins.</li>
+<li><strong>Logic levels:</strong> the divider goes on the <strong>Uno TX -&gt; ESP32 RX</strong> line (5 V down to 3.3 V), not the other way. The ESP32's 3.3 V output clears the Uno's 3.0 V input threshold, so that direction connects directly, with little margin. See <a href="bom.html">the parts list</a> for the resistor values and the alternative level-converter module. Do not flash the ESP32 while the Uno is wired to the link pins.</li>
 <li><strong>Motor noise:</strong> solder a 0.1 uF ceramic capacitor across each motor's terminals. Brush noise is a common cause of random Arduino resets and ESP32 brownouts, and it is far easier to fit before assembly than after.</li>
 </ul>
 <h2 id="7-safety">7. Safety</h2>
