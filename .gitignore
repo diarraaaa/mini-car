@@ -10,3 +10,10 @@ Thumbs.db
 
 # Local secrets
 .env
+
+# Python
+__pycache__/
+*.pyc
+
+# Local editor/agent config (machine-specific absolute paths)
+.claude/

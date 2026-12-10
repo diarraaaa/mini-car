@@ -13,6 +13,18 @@ Data flow: laptop (Python + OpenCV) -> Wi-Fi -> ESP32-CAM -> UART -> Arduino Uno
 
 Full architecture notes: [docs/architecture.md](docs/architecture.md).
 
+<!-- site:skip-start -->
+### 📚 Learn it as a course
+
+All the written material is also a small website. Open
+**[site/index.html](site/index.html)** in a browser — just double-click it,
+no server needed. Chapters in order, a progress tracker, the wiring diagram
+and the 3D model built in. See [site/README.md](site/README.md) to rebuild
+it after editing any doc.
+
+---
+<!-- site:skip-end -->
+
 **New to electronics? Start here:**
 [docs/electronics-101.md](docs/electronics-101.md). It explains the
 concepts behind Stage 1 — voltage and current, ground, why a motor needs a

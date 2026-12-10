@@ -1,0 +1,255 @@
+<!doctype html>
+<!-- GENERATED FILE — do not edit by hand.
+     Edit the markdown in docs/ (or README.md), then run: python site/build.py
+     style.css and course.js are hand-written and are never overwritten. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The build guide — Mini-car course</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Menu">☰</button>
+<aside id="sidebar">
+<a class="brand" href="index.html"><span class="brand-mark">⬣</span><span><strong>Mini-car</strong><em>build &amp; learn</em></span></a>
+<div class="progress-wrap"><div class="progress-bar"><i id="progress-fill"></i></div><span id="progress-label">0 of 5 read</span></div>
+<nav>
+<a class="nav-item" href="electronics-101.html" data-slug="electronics-101"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 1</em>Electronics from scratch</span></a>
+<a class="nav-item" href="reading-diagrams.html" data-slug="reading-diagrams"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 2</em>Reading diagrams</span></a>
+<a class="nav-item active" href="build-guide.html" data-slug="build-guide"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 3</em>The build guide</span></a>
+<div class="subnav">
+<a href="#stage-1-basic-mobility">Stage 1 - Basic mobility</a>
+<a href="#stage-2-voice-control-planned">Stage 2 - Voice control (planned)</a>
+<a href="#stage-3-vision-and-autonomous-navigation-planned">Stage 3 - Vision and autonomous navigation (planned)</a>
+</div>
+<a class="nav-item" href="bom.html" data-slug="bom"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 4</em>What to buy</span></a>
+<a class="nav-item" href="architecture.html" data-slug="architecture"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Reference</em>System architecture</span></a>
+<a class="nav-item extra" href="3d/electronics.html" target="_blank" rel="noopener"><span class="tick ghost" aria-hidden="true"></span><span class="nav-text"><em>Interactive</em>3D model of the car ↗</span></a>
+</nav>
+</aside>
+<main>
+<article>
+  <header class="chapter-head">
+    <p class="kicker">Chapter 3 &middot; about 15 min</p>
+    <h1>The build guide</h1>
+    <p class="blurb">The project itself: wiring, the stage-by-stage plan, the test procedure and the troubleshooting table.</p>
+    <label class="done-toggle">
+      <input type="checkbox" id="done" data-slug="build-guide">
+      <span>Mark this chapter as read</span>
+    </label>
+  </header>
+  <div class="prose">
+<p>Skid-steer car on four driven wheels. The two left wheels are wired as one
+side and the two right wheels as the other, so it still steers like a
+differential drive: straight = both sides at the same speed, turn = sides
+at different speeds or opposite directions.</p>
+<p>Build in stages. Don't start Stage 3 until Stage 1 drives reliably.</p>
+<p><img alt="System architecture" src="assets/architecture.png" /></p>
+<p>Data flow: laptop (Python + OpenCV) -&gt; Wi-Fi -&gt; ESP32-CAM -&gt; UART -&gt; Arduino Uno -&gt; L298N -&gt; motors.</p>
+<p>Full architecture notes: <a href="architecture.html">docs/architecture.md</a>.</p>
+<p><strong>New to electronics? Start here:</strong>
+<a href="electronics-101.html">docs/electronics-101.md</a>. It explains the
+concepts behind Stage 1 — voltage and current, ground, why a motor needs a
+driver, the H-bridge, PWM — and ends with exercises you can do today with
+nothing but an Arduino and a USB cable.</p>
+<p>Then <a href="reading-diagrams.html">docs/reading-diagrams.md</a> for how to read
+pinouts, wiring diagrams, schematics and datasheets, and which of those
+actually matter for this project.</p>
+<p><strong>Stage 1 wiring diagram:</strong></p>
+<p><img alt="Stage 1 wiring" src="assets/wiring-stage1.svg" /></p>
+<p>What to buy, stage by stage: <a href="bom.html">docs/bom.md</a>. Short version —
+Stage 1 needs no breadboard and no resistors, but it does need a soldering
+iron, because the motors ship with bare tabs.</p>
+<p><strong>Interactive 3D layout:</strong> open <a href="3d/electronics.html">docs/3d/electronics.html</a>
+in a browser. Drag to turn, scroll to zoom, and use the checkboxes to show
+or hide each part. Dimensions come from the published board sizes, so treat
+them as close but not exact; the parts are built from primitives, not real
+CAD models. It loads three.js from a CDN, so it needs internet.</p>
+<hr />
+<h2 id="stage-1-basic-mobility">Stage 1 - Basic mobility</h2>
+<h3 id="concepts">Concepts</h3>
+<ul>
+<li><strong>L298N</strong> is a motor driver: it switches motor power using the Arduino's logic signals. Each <em>channel</em> needs 3 pins: two direction pins (IN1/IN2 for left, IN3/IN4 for right) and one PWM "enable" pin (ENA/ENB) that sets speed.</li>
+<li><strong>Two channels, four motors.</strong> The driver has two channels, so each one carries a whole side: the two left motors in parallel, and the two right motors in parallel. Watch the current — see <a href="architecture.html">docs/architecture.md</a> section 2.1.</li>
+<li><strong>Direction table</strong> for one motor:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>IN_A</th>
+<th>IN_B</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HIGH</td>
+<td>LOW</td>
+<td>forward</td>
+</tr>
+<tr>
+<td>LOW</td>
+<td>HIGH</td>
+<td>reverse</td>
+</tr>
+<tr>
+<td>LOW</td>
+<td>LOW</td>
+<td>off (coast)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>PWM</strong> (<code>analogWrite</code>) rapidly switches power on and off. The duty cycle sets average speed: 0-255.</li>
+<li><strong>Deadband</strong>: below some PWM value the motor hums but does not turn. <code>MIN_PWM</code> handles this.</li>
+<li><strong>Watchdog</strong>: if commands stop arriving, the car stops. This is the core safety rule: the default state is always stop.</li>
+</ul>
+<h3 id="wiring-arduino-uno-l298n">Wiring (Arduino Uno -&gt; L298N)</h3>
+<table>
+<thead>
+<tr>
+<th>Arduino pin</th>
+<th>L298N pin</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D9</td>
+<td>ENA</td>
+<td>left side speed (PWM)</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>IN1</td>
+<td>left side direction</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>IN2</td>
+<td>left side direction</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>ENB</td>
+<td>right side speed (PWM)</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>IN3</td>
+<td>right side direction</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>IN4</td>
+<td>right side direction</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>common ground (required)</td>
+</tr>
+</tbody>
+</table>
+<p>Power:</p>
+<ul>
+<li>Battery <code>+</code> -&gt; L298N <code>+12V</code> (or <code>VS</code>). Battery <code>-</code> -&gt; L298N <code>GND</code>.</li>
+<li><strong>Remove the ENA and ENB jumpers</strong> on the L298N. Those jumpers hard-wire full speed; you need the Arduino to control them.</li>
+<li>Motors: front-left <strong>and</strong> rear-left both to OUT1/OUT2; front-right <strong>and</strong> rear-right both to OUT3/OUT4. Each pair must turn the same way — if one is backwards, swap that motor's two wires.</li>
+<li>Power the Uno from USB while testing. Don't connect the Uno's 5V pin to the L298N 5V output at the same time.</li>
+<li>Keep the battery voltage at or below 12 V. Use 6-9 V for first tests if your motors are small.</li>
+<li>Connect a common ground between the Uno, L298N and battery.</li>
+</ul>
+<h3 id="test-plan">Test plan</h3>
+<ol>
+<li><strong>Power off</strong>, check every wire against the table. Check battery polarity twice.</li>
+<li>Upload <code>firmware/motor_control/motor_control.ino</code>.
+   - Arduino IDE: open the <code>.ino</code>, select <strong>Arduino Uno</strong> and the COM port, click Upload.</li>
+<li>Open the Serial Monitor at <strong>115200 baud</strong>, line ending <strong>Newline</strong>.</li>
+<li>Test one motor at a time first, before wiring any pair in parallel. Wheels off the ground.
+   - Send <code>F</code>. The motor should turn forward. If it goes backward, swap that motor's two wires.
+   - Repeat for all four. Only then wire each side's pair in parallel.</li>
+<li>With all four wired, send <code>F</code>. All four wheels should turn forward. If a whole side is backwards, flip <code>LEFT_INVERT</code> or <code>RIGHT_INVERT</code> in the code.</li>
+<li>Send <code>B</code>, <code>L</code>, <code>R</code>. Check directions:
+   - <code>L</code> should turn the car left (right side forward, left side back).
+   - <code>R</code> should turn right.</li>
+<li>Send <code>T</code> for the automatic self-test (each move for 1 s).</li>
+<li>Test the watchdog: send <code>F</code>, then stop typing. The car should stop after about 0.5 s and print <code>Timeout: stopped</code>.</li>
+<li>Test the deadband: if a wheel doesn't start at low speed, raise <code>MIN_PWM</code>. Try <code>F80</code>, <code>F120</code>, <code>F200</code>.</li>
+</ol>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Motors never turn</td>
+<td>ENA/ENB jumpers still on, or no battery power, or no common ground</td>
+</tr>
+<tr>
+<td>One motor always full speed</td>
+<td>ENA/ENB jumper still installed</td>
+</tr>
+<tr>
+<td>Car turns the wrong way</td>
+<td>Swap motor wires, or flip <code>LEFT_INVERT</code>/<code>RIGHT_INVERT</code></td>
+</tr>
+<tr>
+<td>Arduino resets when motors start</td>
+<td>Battery too weak or shared supply sagging; use separate supply or bigger battery</td>
+</tr>
+<tr>
+<td>Wheel hums but doesn't turn</td>
+<td>Raise <code>MIN_PWM</code></td>
+</tr>
+<tr>
+<td>Serial Monitor shows garbage</td>
+<td>Wrong baud rate</td>
+</tr>
+<tr>
+<td>Two wheels on one side fight each other</td>
+<td>They are wired in opposite directions; swap one motor's wires</td>
+</tr>
+<tr>
+<td>L298N gets very hot</td>
+<td>Four motors on two channels; see architecture 2.1</td>
+</tr>
+<tr>
+<td>Car is weak or crawls</td>
+<td>4 x AA (6 V) is low for four motors; try a bigger pack</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="stage-2-voice-control-planned">Stage 2 - Voice control (planned)</h2>
+<p>Idea: voice -&gt; text -&gt; one of F/B/L/R/S -&gt; serial to Arduino. Options: an offline recognizer on the laptop, or a small keyword model (ML). Manual override must always beat voice.</p>
+<h2 id="stage-3-vision-and-autonomous-navigation-planned">Stage 3 - Vision and autonomous navigation (planned)</h2>
+<p>Rough path:</p>
+<ol>
+<li>ESP32-CAM streams video over Wi-Fi. It sits at the front on a mast, tilted about 20 degrees down so it sees the road ahead.</li>
+<li>Laptop (Python + OpenCV) reads the stream and finds the path, for example by color or edge detection of a lane.</li>
+<li>Laptop sends <code>F</code>, <code>L</code>, <code>R</code> or <code>S</code> every ~100 ms. Silence = Arduino stops.</li>
+<li>ML step: collect (image, command) pairs while you drive manually, then train a small CNN to predict the command. This is called behavioral cloning and is a good first ML project for this car.</li>
+</ol>
+<h3 id="obstacle-sensing-hc-sr04">Obstacle sensing (HC-SR04)</h3>
+<p>An ultrasonic rangefinder on the front bumper gives a direct distance in
+centimetres, which one camera cannot do reliably. Plan: <code>TRIG</code> on D11,
+<code>ECHO</code> on D12. Its <code>ECHO</code> output is 5 V, so it connects straight to the Uno
+with no level shifting.</p>
+<p>The point of it is a <em>local</em> emergency stop: the Arduino refuses forward
+motion when something is too close, without waiting for the laptop. That
+keeps the stop working even if Wi-Fi drops. Neither the wiring nor the
+firmware for this exists yet.</p>
+<p>Level shifting: the ESP32 uses 3.3 V logic. The Uno's RX reads 3.3 V unreliably, so add a level shifter or a resistor divider on that line. Don't flash the ESP32 while the Uno is wired to its UART pins.</p>
+  </div>
+<nav class="pager"><a class="pager-link prev" href="reading-diagrams.html"><em>Previous</em>Reading diagrams</a><a class="pager-link next" href="bom.html"><em>Next</em>What to buy</a></nav>
+</article>
+</main>
+<script src="course.js"></script>
+</body>
+</html>
