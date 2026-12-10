@@ -16,11 +16,13 @@ Full architecture notes: [docs/architecture.md](docs/architecture.md).
 <!-- site:skip-start -->
 ### 📚 Learn it as a course
 
-All the written material is also a small website. Open
-**[site/index.html](site/index.html)** in a browser — just double-click it,
-no server needed. Chapters in order, a progress tracker, the wiring diagram
-and the 3D model built in. See [site/README.md](site/README.md) to rebuild
-it after editing any doc.
+**→ https://diarraaaa.github.io/mini-car/**
+
+All the written material is also a small website: chapters in order, a
+progress tracker, the wiring diagram and the 3D model built in. It also
+works offline — open [site/index.html](site/index.html) by double-clicking,
+no server needed. See [site/README.md](site/README.md) to rebuild and
+republish it after editing any doc.
 
 ---
 <!-- site:skip-end -->
