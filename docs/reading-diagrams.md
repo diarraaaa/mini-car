@@ -59,8 +59,9 @@ they fall apart past about twenty connections.
 | **Filled dot at a crossing** | The wires are **joined** |
 | **No dot at a crossing** | They just pass over each other, **not joined** |
 
-That dot convention is the single most important one on this page. Miss it
-and you will read a circuit backwards.
+That dot convention is the single most important one on this page:
+
+![A dot means joined; no dot means the wires just cross](figures/junction-dot.svg)
 
 ---
 
@@ -79,25 +80,7 @@ You do not need to draw them. You do need to read them, because:
 
 ### The symbols you will meet in this project
 
-```
-   Resistor            Capacitor         Polarised cap       Diode
-   ──/\/\/\──          ──┤├──            ──┤(──              ──▷|──
-                                           +                  (current flows
-                                                               with the arrow)
-
-   LED                 Battery            Motor              Switch
-   ──▷|──              ──┤├─┤├──          ──(M)──            ──o/ o──
-     ↗↗                  + -
-```
-
-Ground is drawn as a descending stack of lines, and it is the one symbol
-that really changes how a schematic reads:
-
-```
-      │
-      ⏚     or     ═══
-                    ═
-```
+![Schematic symbols: resistor, capacitor, diode, LED, battery, motor, switch, ground, net label](figures/schematic-symbols.svg)
 
 ### Three conventions that confuse everyone at first
 
@@ -111,7 +94,7 @@ connected*. Drawing every ground wire would make the page unreadable, so
 the symbol means "this joins the common ground".
 
 This is the same idea as the common ground in
-[electronics-101.md](electronics-101.md) section 2 — the diagram convention
+[Electronics 101](electronics-101.md) section 2 — the diagram convention
 exists because the electrical reality is one shared net.
 
 **3. Net labels replace wires.** A wire ending in a name like `TRIG` or

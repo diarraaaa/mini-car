@@ -112,8 +112,8 @@ they fall apart past about twenty connections.</p>
 </tr>
 </tbody>
 </table>
-<p>That dot convention is the single most important one on this page. Miss it
-and you will read a circuit backwards.</p>
+<p>That dot convention is the single most important one on this page:</p>
+<p><img alt="A dot means joined; no dot means the wires just cross" src="assets/figures/junction-dot.svg" /></p>
 <hr />
 <h2 id="3-schematics-worth-a-focused-hour-eventually">3. Schematics — worth a focused hour, eventually</h2>
 <p>A <strong>schematic</strong> throws away physical layout entirely and draws the circuit
@@ -127,21 +127,7 @@ what the circuit <em>does</em> rather than where the wires sit.</p>
   module schematic is the only honest answer.</li>
 </ul>
 <h3 id="the-symbols-you-will-meet-in-this-project">The symbols you will meet in this project</h3>
-<pre><code>   Resistor            Capacitor         Polarised cap       Diode
-   ──/\/\/\──          ──┤├──            ──┤(──              ──▷|──
-                                           +                  (current flows
-                                                               with the arrow)
-
-   LED                 Battery            Motor              Switch
-   ──▷|──              ──┤├─┤├──          ──(M)──            ──o/ o──
-     ↗↗                  + -
-</code></pre>
-<p>Ground is drawn as a descending stack of lines, and it is the one symbol
-that really changes how a schematic reads:</p>
-<pre><code>      │
-      ⏚     or     ═══
-                    ═
-</code></pre>
+<p><img alt="Schematic symbols: resistor, capacitor, diode, LED, battery, motor, switch, ground, net label" src="assets/figures/schematic-symbols.svg" /></p>
 <h3 id="three-conventions-that-confuse-everyone-at-first">Three conventions that confuse everyone at first</h3>
 <p><strong>1. Positive at the top, ground at the bottom.</strong> Current is drawn flowing
 down the page. Signals flow left to right. Once you expect this, schematics
@@ -151,7 +137,7 @@ ground symbols scattered around with no wires between them. They are <em>all
 connected</em>. Drawing every ground wire would make the page unreadable, so
 the symbol means "this joins the common ground".</p>
 <p>This is the same idea as the common ground in
-<a href="electronics-101.html">electronics-101.md</a> section 2 — the diagram convention
+<a href="electronics-101.html">Electronics 101</a> section 2 — the diagram convention
 exists because the electrical reality is one shared net.</p>
 <p><strong>3. Net labels replace wires.</strong> A wire ending in a name like <code>TRIG</code> or
 <code>+5V</code>, going nowhere, is not a mistake. Every wire with that same name is

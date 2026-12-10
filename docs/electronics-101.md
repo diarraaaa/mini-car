@@ -14,6 +14,8 @@ being a magic spell you copy.
 
 Electricity is easiest to picture as water in pipes.
 
+![Voltage, current and resistance as water in a pipe](figures/water-analogy.svg)
+
 | Quantity | Unit | Water analogy | In this project |
 |----------|------|---------------|-----------------|
 | **Voltage** (V) | volts | Pressure | 6 V from the battery, 5 V logic, 3.3 V on the ESP32 |
@@ -44,6 +46,8 @@ Almost every power problem in this project is a version of that sentence.
 Current has to flow out of a source and back to it. A wire that goes
 somewhere and stops does nothing. Every circuit is a complete loop.
 
+![A circuit is a loop, and ground is the shared zero](figures/shared-ground.svg)
+
 The return path is called **ground** (GND). On your car, every board's
 ground connects together, and that shared connection does two jobs:
 
@@ -73,6 +77,8 @@ forgetting it causes symptoms that look like software bugs.**
 ## 3. Why the Arduino cannot drive a motor
 
 Here is the whole reason the L298N exists.
+
+![Pin current versus motor current, drawn to scale](figures/current-scale.svg)
 
 | | Current |
 |---|---|
@@ -107,23 +113,10 @@ To make a DC motor spin the other way, you **reverse the polarity** across
 it. Swap its two wires and it runs backwards.
 
 Obviously you cannot swap wires while driving. So the driver contains four
-electronic switches arranged in an H shape, with the motor as the crossbar:
+electronic switches arranged in an H shape, with the motor as the crossbar.
+Which pair you close decides which way the current crosses the motor:
 
-```
-            +V (from battery)
-             |
-       +-----+-----+
-       |           |
-      S1          S3
-       |           |
-       +---[ M ]---+
-       |           |
-      S2          S4
-       |           |
-       +-----+-----+
-             |
-            GND
-```
+![The H-bridge in forward, reverse and shoot-through](figures/h-bridge.svg)
 
 | Closed switches | Current through motor | Result |
 |-----------------|----------------------|--------|
@@ -173,15 +166,10 @@ A digital pin can only do two things: 5 V (HIGH) or 0 V (LOW). There is no
 
 So how do you run a motor at half speed? You switch the pin on and off very
 fast — about 490 times a second on the Uno — and vary the fraction of time
-it spends on. That fraction is the **duty cycle**.
+it spends on. That fraction is the **duty cycle**. The dashed line is the
+average the motor actually feels:
 
-```
-100%  ████████████████████   always on    full speed
- 75%  ███████░███████░████                
- 50%  ██░░██░░██░░██░░██░░   half the time  about half speed
- 25%  █░░░█░░░█░░░█░░░█░░░  
-  0%  ░░░░░░░░░░░░░░░░░░░░   always off   stopped
-```
+![PWM waveforms at 25, 50 and 100 percent duty cycle](figures/pwm.svg)
 
 The motor's own inertia smooths this into steady motion; it physically
 cannot start and stop 490 times a second. It just feels an average.
@@ -213,13 +201,9 @@ in the useless range. Find your real value experimentally and set it.
 ### Voltage drop across the driver
 
 The L298N is an old design built from bipolar transistors, and its switches
-are not perfect. They **drop roughly 2 V**.
+are not perfect. They **drop roughly 2 V**:
 
-With a 4 × AA pack:
-
-```
-6 V battery − 2 V lost in the L298N = about 4 V reaching the motors
-```
+![Two of six volts lost in the driver, four reach the motors](figures/voltage-drop.svg)
 
 That is why the BOM flags 4 × AA as marginal for four motors. It is also
 where the heat comes from: those 2 V times the current are turned into
@@ -233,6 +217,8 @@ This is the single best upgrade if the car feels weak.
 When motors kick in, they yank a large current. The battery's voltage dips
 for a moment. If the Arduino is fed from the same sagging supply and the
 voltage falls below its minimum, it **reboots** — mid-drive.
+
+![Supply voltage dipping below the reset threshold](figures/brownout.svg)
 
 The symptom is a car that restarts whenever it starts moving, which looks
 exactly like a software crash. It is not. Fixes: a stronger battery,
@@ -254,6 +240,8 @@ A motor is a coil of wire, and a coil resists sudden changes in current.
 When the driver switches a motor off, the collapsing magnetic field
 produces a brief high-voltage spike in the opposite direction — hundreds of
 volts, from a 6 V supply.
+
+![The switch-off spike, and the diode that absorbs it](figures/flyback.svg)
 
 Left unhandled, this destroys switching transistors. It is handled by
 **flyback diodes**, which give the spike a harmless path.
@@ -310,7 +298,7 @@ And the power side:
 
 If the diagram's conventions are unfamiliar — why some lines are thick,
 what a dot at a crossing means — see
-[reading-diagrams.md](reading-diagrams.md).
+[Reading diagrams](reading-diagrams.md).
 
 ---
 
@@ -361,7 +349,7 @@ what a dot at a crossing means — see
 
 7. One motor on the bench, not on the car. Battery, L298N, one motor. Check
    it spins both ways.
-8. Measure stall current while you are there ([bom.md](bom.md)). You need
+8. Measure stall current while you are there ([the parts list](bom.md)). You need
    this number.
 9. Solder wires and capacitors to all four motors. Assemble the chassis.
 10. All four motors, wheels **off the ground**, running the full test plan

@@ -57,7 +57,7 @@ next to the spinning gearbox.
 
 A few cents, and they let you watch the firmware's direction logic and PWM
 on the bench before any motor or battery is involved. See
-[electronics-101.md](electronics-101.md) section 9. An LED must always have
+[Electronics 101](electronics-101.md) section 9. An LED must always have
 a resistor in series with it — on its own it draws more than an Arduino pin
 can give and burns out.
 
@@ -121,13 +121,7 @@ Only **one** of the two serial lines needs shifting:
   That is only 0.3 V of margin, so it works but is not generous. If you see
   corrupted characters, that line is the first suspect.
 
-```
-  Uno TX (5V) ----[ 1k ]----+---- ESP32-CAM RX (3.3V)
-                            |
-                          [ 2k ]
-                            |
-                           GND
-```
+![The two-resistor divider, 5 V down to 3.3 V](figures/resistor-divider.svg)
 
 A **4-channel logic level converter module** (BSS138 or TXS0108E, about the
 price of a coffee) replaces the divider, works in both directions, and
@@ -164,7 +158,7 @@ The ESP32-CAM pulls bursts of several hundred mA when the camera and Wi-Fi
 are both active. Do not run it from the Arduino's 5 V pin — the Arduino's
 regulator cannot supply that, and the dips will crash the camera.
 
-See [architecture.md](architecture.md) section 6 for the full power layout,
+See [the architecture notes](architecture.md) section 6 for the full power layout,
 and section 2.1 for why four motors on one L298N is the open question.
 
 ---
@@ -207,7 +201,7 @@ exactly why it is worth measuring your own rather than trusting a figure.
 **Why it decides the driver question.** Two motors in parallel on one L298N
 channel draw the sum of their currents. If one stalls at 1.2 A, that
 channel sees 2.4 A in the worst case, against the L298N's ~2 A rating. That
-is the whole argument in [architecture.md](architecture.md) section 2.1,
+is the whole argument in [the architecture notes](architecture.md) section 2.1,
 and it turns on a number you do not have yet.
 
 **How to measure it:**

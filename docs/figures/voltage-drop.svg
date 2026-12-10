@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 326"
+     width="760" height="326" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img"
+     aria-label="Voltage drop">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6"
+          markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+  </marker>
+  <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3"
+          markerWidth="6" markerHeight="6">
+    <circle cx="3" cy="3" r="3" fill="context-stroke"/>
+  </marker>
+</defs>
+<rect width="760" height="326" fill="#ffffff"/>
+<text x="24" y="32" font-size="17" font-weight="700" text-anchor="start" fill="#1a1d23">Where your battery voltage goes</text><text x="24" y="51" font-size="12.5" font-weight="400" text-anchor="start" fill="#7b8491">The L298N is an old bipolar design. It keeps about 2 V for itself, as heat.</text>
+<text x="48" y="82" font-size="12.5" font-weight="650" text-anchor="start" fill="#7b8491">6 V from four AA cells</text>
+<rect x="48" y="96" width="220.0" height="52" rx="0" fill="#c0392b" stroke="none" stroke-width="1.5"/>
+<rect x="48" y="96" width="220.0" height="52" rx="0" fill="none" stroke="none" stroke-width="1.5"/>
+<text x="158.0" y="120" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">2 V</text>
+<text x="158.0" y="138" font-size="11" font-weight="400" text-anchor="middle" fill="#ffd9d3">lost in the driver</text>
+<rect x="268.0" y="96" width="440.0" height="52" rx="0" fill="#2f7d32" stroke="none" stroke-width="1.5"/>
+<text x="488.0" y="120" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">4 V</text>
+<text x="488.0" y="138" font-size="11" font-weight="400" text-anchor="middle" fill="#d6ead6">reaches the motors</text>
+<rect x="48" y="96" width="660" height="52" rx="4" fill="none" stroke="#1a1d23" stroke-width="1.6"/>
+<line x1="48.0" y1="152" x2="48.0" y2="159" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<text x="48.0" y="174" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">0 V</text>
+<line x1="158.0" y1="152" x2="158.0" y2="159" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<text x="158.0" y="174" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">1 V</text>
+<line x1="268.0" y1="152" x2="268.0" y2="159" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<text x="268.0" y="174" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">2 V</text>
+<line x1="378.0" y1="152" x2="378.0" y2="159" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<text x="378.0" y="174" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">3 V</text>
+<line x1="488.0" y1="152" x2="488.0" y2="159" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<text x="488.0" y="174" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">4 V</text>
+<line x1="598.0" y1="152" x2="598.0" y2="159" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<text x="598.0" y="174" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">5 V</text>
+<line x1="708.0" y1="152" x2="708.0" y2="159" stroke="#d8dde4" stroke-width="1.4" stroke-linecap="round"/>
+<text x="708.0" y="174" font-size="10.5" font-weight="400" text-anchor="middle" fill="#7b8491">6 V</text>
+<rect x="48" y="202" width="320" height="92" rx="10" fill="#fff6e9" stroke="#f0d9b5" stroke-width="1"/>
+<text x="70" y="230" font-size="14" font-weight="700" text-anchor="start" fill="#b45309">That 2 V becomes heat</text>
+<text x="70" y="253" font-size="12.5" font-weight="400" text-anchor="start" fill="#6b4a14">2 V × 2 A ≈ 4 watts, in the black</text>
+<text x="70" y="272" font-size="12.5" font-weight="400" text-anchor="start" fill="#6b4a14">heatsink. Keep it on. Give it air.</text>
+<rect x="388" y="202" width="320" height="92" rx="10" fill="#e4f1ef" stroke="#bcded9" stroke-width="1"/>
+<text x="410" y="230" font-size="14" font-weight="700" text-anchor="start" fill="#0f766e">The best upgrade</text>
+<text x="410" y="253" font-size="12.5" font-weight="400" text-anchor="start" fill="#17514c">A MOSFET driver (TB6612FNG) drops a</text>
+<text x="410" y="272" font-size="12.5" font-weight="400" text-anchor="start" fill="#17514c">fraction of this. More speed, less heat.</text>
+</svg>

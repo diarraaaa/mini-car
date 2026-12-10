@@ -11,7 +11,7 @@ Build in stages. Don't start Stage 3 until Stage 1 drives reliably.
 
 Data flow: laptop (Python + OpenCV) -> Wi-Fi -> ESP32-CAM -> UART -> Arduino Uno -> L298N -> motors.
 
-Full architecture notes: [docs/architecture.md](docs/architecture.md).
+Full system design: [the architecture notes](docs/architecture.md).
 
 <!-- site:skip-start -->
 ### 📚 Learn it as a course
@@ -28,12 +28,12 @@ republish it after editing any doc.
 <!-- site:skip-end -->
 
 **New to electronics? Start here:**
-[docs/electronics-101.md](docs/electronics-101.md). It explains the
+[Electronics 101](docs/electronics-101.md). It explains the
 concepts behind Stage 1 — voltage and current, ground, why a motor needs a
 driver, the H-bridge, PWM — and ends with exercises you can do today with
 nothing but an Arduino and a USB cable.
 
-Then [docs/reading-diagrams.md](docs/reading-diagrams.md) for how to read
+Then [Reading diagrams](docs/reading-diagrams.md) for how to read
 pinouts, wiring diagrams, schematics and datasheets, and which of those
 actually matter for this project.
 
@@ -41,11 +41,11 @@ actually matter for this project.
 
 ![Stage 1 wiring](docs/wiring-stage1.svg)
 
-What to buy, stage by stage: [docs/bom.md](docs/bom.md). Short version —
+What to buy, stage by stage: [the parts list](docs/bom.md). Short version —
 Stage 1 needs no breadboard and no resistors, but it does need a soldering
 iron, because the motors ship with bare tabs.
 
-**Interactive 3D layout:** open [docs/3d/electronics.html](docs/3d/electronics.html)
+**Interactive 3D layout:** open [the 3D model](docs/3d/electronics.html)
 in a browser. Drag to turn, scroll to zoom, and use the checkboxes to show
 or hide each part. Dimensions come from the published board sizes, so treat
 them as close but not exact; the parts are built from primitives, not real
@@ -58,7 +58,7 @@ CAD models. It loads three.js from a CDN, so it needs internet.
 ### Concepts
 
 - **L298N** is a motor driver: it switches motor power using the Arduino's logic signals. Each *channel* needs 3 pins: two direction pins (IN1/IN2 for left, IN3/IN4 for right) and one PWM "enable" pin (ENA/ENB) that sets speed.
-- **Two channels, four motors.** The driver has two channels, so each one carries a whole side: the two left motors in parallel, and the two right motors in parallel. Watch the current — see [docs/architecture.md](docs/architecture.md) section 2.1.
+- **Two channels, four motors.** The driver has two channels, so each one carries a whole side: the two left motors in parallel, and the two right motors in parallel. Watch the current — see [the architecture notes](docs/architecture.md) section 2.1.
 - **Direction table** for one motor:
 
   | IN_A | IN_B | Result        |
