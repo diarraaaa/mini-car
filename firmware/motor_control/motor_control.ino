@@ -94,6 +94,9 @@ void handleLine(const char* line) {
     lastCommandMs = millis();
   } else {
     stopCar();                 // invalid command -> fail safe
+    Serial.print("Rejected '");
+    Serial.print(cmd);
+    Serial.println("': stopped");
   }
 }
 
@@ -136,6 +139,7 @@ void loop() {
     } else {
       lineLen = 0;             // line too long -> discard it
       stopCar();
+      Serial.println("Line too long: stopped");
     }
   }
 

@@ -48,6 +48,19 @@ together with the iron. Keep it brief — too much heat melts the plastic
 end bell. Sleeve each joint with heat shrink, because the tabs sit right
 next to the spinning gearbox.
 
+### For learning, before any motors
+
+| Item | Qty | Notes |
+|------|-----|-------|
+| 5 mm LED, any colour | 2-4 | Stand-ins for a motor channel |
+| 220 Ω resistor, 1/4 W | 2-4 | One per LED, always |
+
+A few cents, and they let you watch the firmware's direction logic and PWM
+on the bench before any motor or battery is involved. See
+[electronics-101.md](electronics-101.md) section 9. An LED must always have
+a resistor in series with it — on its own it draws more than an Arduino pin
+can give and burns out.
+
 ### Motor noise capacitors — cheap, and worth doing now
 
 | Item | Qty | Notes |
@@ -217,6 +230,9 @@ Compare with 2 A and decide.
 ---
 
 ## Summary: what to buy now vs later
+
+**To learn with, before anything else:** 2-4 LEDs and matching 220 Ω
+resistors. Pennies, and they teach the firmware's logic safely.
 
 **Before Stage 1:** soldering iron, solder, heat shrink, male-to-female
 jumpers, 22 AWG wire, 4 × 0.1 µF capacitors, screwdrivers, multimeter.

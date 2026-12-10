@@ -13,6 +13,12 @@ Data flow: laptop (Python + OpenCV) -> Wi-Fi -> ESP32-CAM -> UART -> Arduino Uno
 
 Full architecture notes: [docs/architecture.md](docs/architecture.md).
 
+**New to electronics? Start here:**
+[docs/electronics-101.md](docs/electronics-101.md). It explains the
+concepts behind Stage 1 — voltage and current, ground, why a motor needs a
+driver, the H-bridge, PWM — and ends with exercises you can do today with
+nothing but an Arduino and a USB cable.
+
 What to buy, stage by stage: [docs/bom.md](docs/bom.md). Short version —
 Stage 1 needs no breadboard and no resistors, but it does need a soldering
 iron, because the motors ship with bare tabs.
