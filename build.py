@@ -345,6 +345,9 @@ def main() -> None:
         page("Home", home_body(), "", home=True), encoding="utf-8"
     )
 
+    # Tell GitHub Pages to serve these files as-is rather than running Jekyll.
+    (OUT / ".nojekyll").write_text("", encoding="utf-8")
+
     print(f"Built {len(CHAPTERS) + 1} pages into {OUT}")
     for ch in CHAPTERS:
         print(f"  {ch['slug']}.html  ({len(ch['_headings'])} sections)")
