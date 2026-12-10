@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini-car : électronique 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1d22; overflow: hidden;
+               font-family: system-ui, sans-serif; color: #eee; }
+  #panel { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.65);
+           padding: 12px 14px; border-radius: 8px; font-size: 14px; max-width: 270px; }
+  #panel h1 { font-size: 16px; margin: 0 0 8px; }
+  #panel label { display: block; margin: 5px 0; cursor: pointer; }
+  #panel small { display: block; color: #aaa; margin-top: 10px; line-height: 1.45; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="panel">
+  <h1>Mini-car : électronique</h1>
+  <div id="toggles"></div>
+  <small>
+    Glisser : tourner · Molette : zoom · Clic droit : déplacer.<br>
+    Dimensions en mm, approximatives. Positions indicatives, à ajuster sur le châssis réel.
+  </small>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Scene ----------
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1b1d22);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 5000);
+camera.position.set(260, 230, 300);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 40, 0);
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(150, 320, 200);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200 });
+scene.add(sun);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(800, 800),
+  new THREE.MeshStandardMaterial({ color: 0x2a2d34 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+scene.add(new THREE.GridHelper(400, 40, 0x44474f, 0x33363d));
+
+// ---------- Helpers ----------
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({
+  color,
+  roughness: o.r ?? 0.6,
+  metalness: o.m ?? 0,
+  emissive: o.e ?? 0x000000,
+  emissiveIntensity: o.ei ?? 1,
+});
+
+// Add a mesh to a parent. (x, y, z) are in the parent's local space.
+function add(parent, geo, color, x, y, z, o = {}) {
+  const m = new THREE.Mesh(geo, mat(color, o));
+  m.position.set(x, y, z);
+  if (o.rz) m.rotation.z = o.rz;
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const cyl = (r, h, seg = 24) => new THREE.CylinderGeometry(r, r, h, seg);
+
+// Parts grouped by name so the panel can toggle them.
+const parts = {};
+function part(name) {
+  const g = new THREE.Group();
+  g.name = name;
+  scene.add(g);
+  parts[name] = g;
+  return g;
+}
+
+// A board sits on the plate: group origin = board centre on the plate top surface.
+const BOARD_Y = 55;      // bottom of boards, above the standoffs
+const PCB_T = 1.6;       // standard PCB thickness
+function board(name, x, z, w, d, color) {
+  const g = new THREE.Group();
+  g.position.set(x, BOARD_Y, z);
+  add(g, box(w, PCB_T, d), color, 0, PCB_T / 2, 0);
+  part(name).add(g);
+  return g;
+}
+
+// ---------- Chassis plate (mechanical, for context) ----------
+const chassis = part('Châssis');
+add(chassis, box(120, 3, 160), 0xc9a66b, 0, 45.5, 0, { r: 0.8 });
+// Rear caster: ball + pillar under the plate
+add(chassis, new THREE.SphereGeometry(8, 24, 16), 0x888888, 0, 8, -74, { m: 0.4 });
+add(chassis, cyl(2.5, 36), 0x888888, 0, 26, -74, { m: 0.4 });
+
+// ---------- Arduino Uno ----------
+// Board 68.6 x 53.4 mm, blue
+{
+  const uno = board('Arduino Uno', -20, -24, 68.6, 53.4, 0x1e5aa8);
+  const top = PCB_T;
+  add(uno, box(12, 11, 12), 0xbfc3c8, -30, top + 5.5, 0, { m: 0.8, r: 0.3 });   // USB-B
+  add(uno, box(10, 11, 9), 0x111111, -30, top + 5.5, -18);                      // barrel jack
+  add(uno, box(14, 2, 14), 0x222222, 0, top + 1, 0);                            // MCU chip
+  add(uno, box(50, 8.5, 2.5), 0x111111, 7, top + 4.25, 23.7);                  // digital header
+  add(uno, box(38, 8.5, 2.5), 0x111111, -11, top + 4.25, -23.7);               // power header
+}
+
+// ---------- L298N motor driver ----------
+// Board 43 x 43 mm, red, heatsink on top, three blue terminal blocks on one edge
+{
+  const l298 = board('L298N', 35, -24, 43, 43, 0xb71c1c);
+  const top = PCB_T;
+  add(l298, box(28, 6, 30), 0x1a1a1a, 0, top + 3, 0, { m: 0.5, r: 0.4 });       // heatsink base
+  for (let i = 0; i < 8; i++) {                                               // heatsink fins
+    add(l298, box(1.5, 18, 30), 0x1a1a1a, -10.5 + 3 * i, top + 15, 0, { m: 0.5, r: 0.4 });
+  }
+  for (const x of [-12, 0, 12]) {                                             // terminal blocks
+    add(l298, box(10, 8, 8), 0x1565c0, x, top + 4, 19);
+  }
+  add(l298, box(22, 4, 2.5), 0x111111, -2, top + 2, -20);                     // logic pin header
+}
+
+// ---------- ESP32-CAM + OV2640 ----------
+// Board 27 x 40.5 mm, dark blue
+{
+  const esp = board('ESP32-CAM', -28, 35, 27, 40.5, 0x1f2a44);
+  const top = PCB_T;
+  add(esp, box(8, 6, 8), 0x111111, 0, top + 3, -14);                          // camera module body
+  add(esp, cyl(3.5, 4), 0x0a0a0a, 0, top + 8, -14, { m: 0.2, r: 0.2 });       // lens
+  add(esp, cyl(2, 1, 16), 0xfff3c4, 9, top + 0.5, 12, { e: 0xfff3c4, ei: 0.8 }); // flash LED
+  add(esp, box(10, 2, 4), 0xbfc3c8, 0, top + 1, 18, { m: 0.8, r: 0.3 });       // microSD slot
+}
+
+// ---------- 4xAA battery holder (placeholder for the pack) ----------
+{
+  const bat = new THREE.Group();
+  bat.position.set(20, BOARD_Y, 40);
+  add(bat, box(56, 14, 58), 0x2a2a2a, 0, 7, 0, { r: 0.7 });                    // holder body
+  add(bat, box(6, 4, 4), 0xbfc3c8, 28, 9, -10, { m: 0.8, r: 0.3 });           // power switch
+  add(bat, box(1, 1, 30), 0xd32f2f, -10, 0.5, 35);                            // red lead
+  add(bat, box(1, 1, 30), 0x111111, -6, 0.5, 35);                             // black lead
+  part('Batterie 4xAA').add(bat);
+}
+
+// ---------- 5V buck converter (planned) ----------
+{
+  const buck = board('Buck 5V (prévu)', 0, -68, 43, 21, 0x2563eb);
+  const top = PCB_T;
+  add(buck, box(10, 8, 10), 0x1f1f1f, -8, top + 4, 0);                        // inductor
+  add(buck, cyl(3, 4), 0x111111, 14, top + 2, 0);                             // trim pot
+}
+
+// ---------- DC gear motors (TT style) ----------
+const motors = part('Moteurs DC');
+for (const side of [-1, 1]) {
+  add(motors, box(22, 18, 70), 0xd4a017, side * 40, 32.5, 0, { m: 0.3, r: 0.5 }); // body
+  const shaft = add(motors, cyl(3, 10), 0xcccccc, side * 56, 32.5, 0, { m: 0.8, r: 0.3 });
+  shaft.rotation.z = Math.PI / 2;
+}
+
+// ---------- Wheels ----------
+const wheels = part('Roues');
+for (const side of [-1, 1]) {
+  const tyre = add(wheels, cyl(32.5, 26, 40), 0x151515, side * 74, 32.5, 0, { r: 0.9 });
+  tyre.rotation.z = Math.PI / 2;
+  const hub = add(wheels, cyl(12, 27, 24), 0xcccccc, side * 74, 32.5, 0, { m: 0.8, r: 0.3 });
+  hub.rotation.z = Math.PI / 2;
+}
+
+// ---------- Panel toggles ----------
+const togglesEl = document.getElementById('toggles');
+for (const [name, group] of Object.entries(parts)) {
+  const label = document.createElement('label');
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = true;
+  cb.addEventListener('change', () => { group.visible = cb.checked; });
+  label.append(cb, ' ', name);
+  togglesEl.appendChild(label);
+}
+
+// ---------- Render loop ----------
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

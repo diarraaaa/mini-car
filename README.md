@@ -10,6 +10,8 @@ Data flow: laptop (Python + OpenCV) -> Wi-Fi -> ESP32-CAM -> UART -> Arduino Uno
 
 Full architecture notes: [docs/architecture.md](docs/architecture.md).
 
+Interactive 3D layout of the electronics (approximate, stylized): open [docs/3d/electronics.html](docs/3d/electronics.html) in a browser. It loads three.js from a CDN, so it needs internet.
+
 ---
 
 ## Stage 1 - Basic mobility
