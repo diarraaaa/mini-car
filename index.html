@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- GENERATED FILE — do not edit by hand.
+     Edit the markdown in docs/ (or README.md), then run: python site/build.py
+     style.css and course.js are hand-written and are never overwritten. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home — Mini-car course</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<button id="menu-toggle" aria-label="Menu">☰</button>
+<aside id="sidebar">
+<a class="brand" href="index.html"><span class="brand-mark">⬣</span><span><strong>Mini-car</strong><em>build &amp; learn</em></span></a>
+<div class="progress-wrap"><div class="progress-bar"><i id="progress-fill"></i></div><span id="progress-label">0 of 5 read</span></div>
+<nav>
+<a class="nav-item" href="electronics-101.html" data-slug="electronics-101"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 1</em>Electronics from scratch</span></a>
+<a class="nav-item" href="reading-diagrams.html" data-slug="reading-diagrams"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 2</em>Reading diagrams</span></a>
+<a class="nav-item" href="build-guide.html" data-slug="build-guide"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 3</em>The build guide</span></a>
+<a class="nav-item" href="bom.html" data-slug="bom"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 4</em>What to buy</span></a>
+<a class="nav-item" href="architecture.html" data-slug="architecture"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Reference</em>System architecture</span></a>
+<a class="nav-item extra" href="3d/electronics.html" target="_blank" rel="noopener"><span class="tick ghost" aria-hidden="true"></span><span class="nav-text"><em>Interactive</em>3D model of the car ↗</span></a>
+</nav>
+</aside>
+<main>
+<article class="home-article">
+  <header class="hero">
+    <p class="kicker">A build-along course</p>
+    <h1>Build a self-driving mini-car</h1>
+    <p class="lede">
+      Four wheels, an Arduino, a camera and a laptop that decides where to go.
+      This course starts from no electronics knowledge at all and walks to a
+      car that drives itself.
+    </p>
+    <div class="hero-actions">
+      <a class="btn" href="electronics-101.html">Start chapter 1</a>
+      <a class="btn ghost" href="3d/electronics.html" target="_blank" rel="noopener">
+        Open the 3D model ↗
+      </a>
+    </div>
+  </header>
+
+  <figure class="hero-figure">
+    <img src="assets/wiring-stage1.svg" alt="Stage 1 wiring diagram">
+    <figcaption>What you will have wired by the end of chapter 3.</figcaption>
+  </figure>
+
+  <section class="note">
+    <h2>You can start today with nothing</h2>
+    <p>
+      Chapter 1 ends with exercises that need only an Arduino and a USB cable.
+      You will watch the safety watchdog stop a car that has no motors yet.
+      Nothing can be damaged, and you learn the whole command system before
+      spending anything.
+    </p>
+  </section>
+
+  <h2 class="section-title">The course</h2>
+  <div class="cards">
+    <a class="card" href="electronics-101.html" data-slug="electronics-101">
+      <span class="tick" aria-hidden="true"></span>
+      <p class="kicker">Chapter 1 &middot; 25 min</p>
+      <h3>Electronics from scratch</h3>
+      <p>Voltage and current, what ground really means, why a pin cannot drive a motor, the H-bridge, PWM. Ends with exercises you can do today with only an Arduino and a USB cable.</p>
+    </a>
+    <a class="card" href="reading-diagrams.html" data-slug="reading-diagrams">
+      <span class="tick" aria-hidden="true"></span>
+      <p class="kicker">Chapter 2 &middot; 12 min</p>
+      <h3>Reading diagrams</h3>
+      <p>Pinouts, wiring diagrams, schematics and datasheets — what each is for, which ones matter now, and which to skip.</p>
+    </a>
+    <a class="card" href="build-guide.html" data-slug="build-guide">
+      <span class="tick" aria-hidden="true"></span>
+      <p class="kicker">Chapter 3 &middot; 15 min</p>
+      <h3>The build guide</h3>
+      <p>The project itself: wiring, the stage-by-stage plan, the test procedure and the troubleshooting table.</p>
+    </a>
+    <a class="card" href="bom.html" data-slug="bom">
+      <span class="tick" aria-hidden="true"></span>
+      <p class="kicker">Chapter 4 &middot; 12 min</p>
+      <h3>What to buy</h3>
+      <p>Parts per stage, and the ones that will actually block you. Includes how to measure stall current.</p>
+    </a>
+    <a class="card" href="architecture.html" data-slug="architecture">
+      <span class="tick" aria-hidden="true"></span>
+      <p class="kicker">Reference &middot; 12 min</p>
+      <h3>System architecture</h3>
+      <p>How the pieces fit: the command protocol, the pin map, the power layout and the open questions.</p>
+    </a>
+  </div>
+
+  <section class="note stages">
+    <h2>Where this is going</h2>
+    <ol>
+      <li><strong>Stage 1 — it moves.</strong> Arduino, motor driver, four
+        motors. Commands over a USB cable.</li>
+      <li><strong>Stage 2 — you talk to it.</strong> Voice commands from the
+        laptop, with a manual stop that always wins.</li>
+      <li><strong>Stage 3 — it drives itself.</strong> The camera streams to a
+        laptop, OpenCV finds the road, and the car follows it. Then the
+        machine-learning step: record yourself driving and train a small
+        network to copy you.</li>
+    </ol>
+  </section>
+</article>
+</main>
+<script src="course.js"></script>
+</body>
+</html>

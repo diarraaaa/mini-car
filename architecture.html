@@ -1,0 +1,319 @@
+<!doctype html>
+<!-- GENERATED FILE — do not edit by hand.
+     Edit the markdown in docs/ (or README.md), then run: python site/build.py
+     style.css and course.js are hand-written and are never overwritten. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System architecture — Mini-car course</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Menu">☰</button>
+<aside id="sidebar">
+<a class="brand" href="index.html"><span class="brand-mark">⬣</span><span><strong>Mini-car</strong><em>build &amp; learn</em></span></a>
+<div class="progress-wrap"><div class="progress-bar"><i id="progress-fill"></i></div><span id="progress-label">0 of 5 read</span></div>
+<nav>
+<a class="nav-item" href="electronics-101.html" data-slug="electronics-101"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 1</em>Electronics from scratch</span></a>
+<a class="nav-item" href="reading-diagrams.html" data-slug="reading-diagrams"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 2</em>Reading diagrams</span></a>
+<a class="nav-item" href="build-guide.html" data-slug="build-guide"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 3</em>The build guide</span></a>
+<a class="nav-item" href="bom.html" data-slug="bom"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 4</em>What to buy</span></a>
+<a class="nav-item active" href="architecture.html" data-slug="architecture"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Reference</em>System architecture</span></a>
+<div class="subnav">
+<a href="#1-goals">1. Goals</a>
+<a href="#2-components">2. Components</a>
+<a href="#3-data-flow">3. Data flow</a>
+<a href="#4-command-protocol">4. Command protocol</a>
+<a href="#5-pin-map-arduino-uno">5. Pin map (Arduino Uno)</a>
+<a href="#6-power-and-wiring">6. Power and wiring</a>
+<a href="#7-safety">7. Safety</a>
+<a href="#8-testing">8. Testing</a>
+<a href="#9-open-questions">9. Open questions</a>
+</div>
+<a class="nav-item extra" href="3d/electronics.html" target="_blank" rel="noopener"><span class="tick ghost" aria-hidden="true"></span><span class="nav-text"><em>Interactive</em>3D model of the car ↗</span></a>
+</nav>
+</aside>
+<main>
+<article>
+  <header class="chapter-head">
+    <p class="kicker">Reference &middot; about 12 min</p>
+    <h1>System architecture</h1>
+    <p class="blurb">How the pieces fit: the command protocol, the pin map, the power layout and the open questions.</p>
+    <label class="done-toggle">
+      <input type="checkbox" id="done" data-slug="architecture">
+      <span>Mark this chapter as read</span>
+    </label>
+  </header>
+  <div class="prose">
+<p>Status: draft. Stage 1 firmware exists; the ESP32-CAM link, the rangefinder
+and the laptop side are not built yet.</p>
+<p>The car is a <strong>4WD skid-steer</strong> on the kit chassis: four TT gear motors,
+four wheels, no caster.</p>
+<p><img alt="System architecture" src="assets/architecture.png" /></p>
+<p>The diagram above still shows the 2WD layout and one camera. The parts and
+data flow are unchanged; only the number of motors and the added
+rangefinder differ. For the current physical layout, open the interactive
+3D view in <a href="3d/electronics.html">3d/electronics.html</a>.</p>
+<h2 id="1-goals">1. Goals</h2>
+<ul>
+<li>Skid steer on four driven wheels. The two left wheels act as one side, the
+  two right wheels as the other, so it still controls like a differential
+  drive: forward, backward, turn left and right, stop.</li>
+<li>Control from a laptop (Python + OpenCV) through an ESP32-CAM that streams video and relays commands.</li>
+<li>Safe by default: the car stops whenever it stops hearing valid commands.</li>
+</ul>
+<h2 id="2-components">2. Components</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Role</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arduino Uno</td>
+<td>Motor controller</td>
+<td>Parses commands, sets motor speed and direction, runs watchdog</td>
+</tr>
+<tr>
+<td>L298N</td>
+<td>Dual H-bridge</td>
+<td>Two channels, one per side; see section 2.1</td>
+</tr>
+<tr>
+<td>4 x TT gear motors</td>
+<td>Drive</td>
+<td>4WD kit chassis, not yet assembled</td>
+</tr>
+<tr>
+<td>4 x wheels, 65 mm</td>
+<td>Drive</td>
+<td>~180 mm track, ~120 mm wheelbase</td>
+</tr>
+<tr>
+<td>ESP32-CAM + OV2640</td>
+<td>Camera and Wi-Fi bridge</td>
+<td>Streams video; forwards commands to Arduino over UART</td>
+</tr>
+<tr>
+<td>HC-SR04</td>
+<td>Ultrasonic rangefinder</td>
+<td>Front bumper; distance to the obstacle ahead</td>
+</tr>
+<tr>
+<td>Laptop</td>
+<td>Vision and decisions</td>
+<td>Python + OpenCV; sends one command at a time</td>
+</tr>
+<tr>
+<td>Battery pack, 4 x AA</td>
+<td>Motor power</td>
+<td>Under the deck; must stay at or below 12 V for the L298N</td>
+</tr>
+<tr>
+<td>5 V buck converter</td>
+<td>ESP32-CAM supply</td>
+<td>Planned; the ESP32-CAM needs a clean 5 V with high peak current</td>
+</tr>
+</tbody>
+</table>
+<h3 id="21-four-motors-on-a-two-channel-driver">2.1 Four motors on a two-channel driver</h3>
+<p>The L298N has two channels, and this car has four motors. Wire the two
+left motors in parallel to OUT1/OUT2, and the two right motors in parallel
+to OUT3/OUT4. The firmware does not change: each channel still drives one
+side of the car.</p>
+<p>The catch is current. Parallel motors draw the sum of their currents, and
+a stalled TT motor can pull well over 1 A. The L298N is rated about 2 A per
+channel and drops roughly 2 V across its bridge, so it runs hot. Three
+things to do about it:</p>
+<ul>
+<li>Keep the heatsink on, and give it air.</li>
+<li>Measure the stall current of one motor before trusting the pair.</li>
+<li>If it overheats or the car is weak, use two L298N boards, one per axle,
+  or move to a MOSFET driver such as the TB6612FNG or a BTS7960.</li>
+</ul>
+<p>Both motors on a side must turn the same way. If one runs backwards,
+swap that motor's two wires rather than changing the code.</p>
+<h3 id="22-why-the-ultrasonic-sensor-as-well-as-the-camera">2.2 Why the ultrasonic sensor as well as the camera</h3>
+<p>The camera tells the car <em>what</em> is ahead, but judging distance from one
+camera is unreliable. The HC-SR04 gives a direct distance in centimetres,
+cheaply and fast. Use it as the last line of defence: the Arduino can stop
+on its own when something is closer than a set distance, without waiting
+for the laptop. That keeps the emergency stop local and quick.</p>
+<h2 id="3-data-flow">3. Data flow</h2>
+<ol>
+<li>ESP32-CAM streams camera frames to the laptop over Wi-Fi.</li>
+<li>The laptop decides the next move from the frames.</li>
+<li>The laptop sends one command (<code>F</code>, <code>B</code>, <code>L</code>, <code>R</code>, <code>S</code>) to the ESP32-CAM over Wi-Fi.</li>
+<li>The ESP32-CAM writes the command to the Arduino over UART.</li>
+<li>The Arduino drives the L298N, which drives the motors.</li>
+</ol>
+<p>The laptop must resend the current command about every 100 ms while moving. If it stops, the Arduino stops the car after <code>COMMAND_TIMEOUT_MS</code> (500 ms in the current firmware).</p>
+<h2 id="4-command-protocol">4. Command protocol</h2>
+<p>Text, one command per line, newline-terminated. Matches the firmware in <code>firmware/motor_control/motor_control.ino</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Meaning</th>
+<th>Motors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F[speed]</code></td>
+<td>Forward</td>
+<td>both sides forward</td>
+</tr>
+<tr>
+<td><code>B[speed]</code></td>
+<td>Backward</td>
+<td>both sides reverse</td>
+</tr>
+<tr>
+<td><code>L[speed]</code></td>
+<td>Pivot left</td>
+<td>left side reverse, right side forward</td>
+</tr>
+<tr>
+<td><code>R[speed]</code></td>
+<td>Pivot right</td>
+<td>left side forward, right side reverse</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>Stop</td>
+<td>both sides off</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>Self-test (bench only)</td>
+<td>runs F, B, L, R with stops</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>speed</code> is optional, 0-255. Default 150.</li>
+<li>Unknown or malformed input stops the car.</li>
+<li>Maximum line length is 15 characters.</li>
+</ul>
+<p>Open decision: the link between ESP32-CAM and Arduino. The firmware currently reads USB serial at 115200 baud. The UART link is not built yet, so it can still change. Two points to settle:</p>
+<ul>
+<li><strong>Baud rate.</strong> <code>SoftwareSerial</code> on the Uno is unreliable above about 9600 baud, so the link probably needs 9600. The firmware would then take the link baud as a constant.</li>
+<li><strong>Pins.</strong> On the Uno, the hardware UART (D0/D1) shares the USB connection, so the ESP32 cannot use it while the Uno is connected to a PC. Options: use <code>SoftwareSerial</code> on D2/D3 at 9600, or move to a board with a second hardware UART for Stage 3.</li>
+</ul>
+<h2 id="5-pin-map-arduino-uno">5. Pin map (Arduino Uno)</h2>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th>Connected to</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D9</td>
+<td>L298N ENA</td>
+<td>Left side speed (PWM)</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>L298N IN1</td>
+<td>Left side direction</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>L298N IN2</td>
+<td>Left side direction</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>L298N ENB</td>
+<td>Right side speed (PWM)</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>L298N IN3</td>
+<td>Right side direction</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>L298N IN4</td>
+<td>Right side direction</td>
+</tr>
+<tr>
+<td>D2 / D3</td>
+<td>ESP32-CAM link (planned)</td>
+<td>SoftwareSerial RX / TX, if used</td>
+</tr>
+<tr>
+<td>D11</td>
+<td>HC-SR04 TRIG (planned)</td>
+<td>10 us pulse to start a ping</td>
+</tr>
+<tr>
+<td>D12</td>
+<td>HC-SR04 ECHO (planned)</td>
+<td>Pulse width gives the distance</td>
+</tr>
+</tbody>
+</table>
+<p>Pins D2 and D3 are reserved for the ESP32 link, and D11/D12 for the
+rangefinder. None of them may be used for motors. This document does not
+yet fix the level-shifter or divider for the Uno's RX line; see section 6.</p>
+<p>The HC-SR04 ECHO pin outputs 5 V, so it connects straight to the Uno with
+no level shifting. That is only true for the Uno; a 3.3 V board would need
+a divider on ECHO.</p>
+<p>Free after this: D8, D13 and A0-A5. The firmware does not use any of them yet.</p>
+<h2 id="6-power-and-wiring">6. Power and wiring</h2>
+<ul>
+<li><strong>Battery</strong> feeds the L298N <code>+12V</code> (6-12 V). The L298N's ENA and ENB jumpers are removed so the Uno controls speed. The 4 x AA holder is slung under the deck, which keeps the top free and the mass low.</li>
+<li><strong>Four motors, two channels:</strong> left pair in parallel on OUT1/OUT2, right pair on OUT3/OUT4. See section 2.1 for the current limits.</li>
+<li><strong>Common ground</strong> between battery, L298N, Uno and ESP32-CAM. Required.</li>
+<li><strong>Uno</strong> powered from USB during bench tests. When running from the battery, decide between the L298N 5 V output and a separate regulator; do not connect both.</li>
+<li><strong>ESP32-CAM</strong> powered from a dedicated 5 V buck converter, not from the Uno's 5 V pin. The camera and Wi-Fi draw bursts of several hundred mA.</li>
+<li><strong>Logic levels:</strong> the divider goes on the <strong>Uno TX -&gt; ESP32 RX</strong> line (5 V down to 3.3 V), not the other way. The ESP32's 3.3 V output clears the Uno's 3.0 V input threshold, so that direction connects directly, with little margin. See <a href="bom.html">bom.md</a> for the resistor values and the alternative level-converter module. Do not flash the ESP32 while the Uno is wired to the link pins.</li>
+<li><strong>Motor noise:</strong> solder a 0.1 uF ceramic capacitor across each motor's terminals. Brush noise is a common cause of random Arduino resets and ESP32 brownouts, and it is far easier to fit before assembly than after.</li>
+</ul>
+<h2 id="7-safety">7. Safety</h2>
+<ul>
+<li>Default state is stop. The firmware stops on boot, on invalid input, on line overflow, and when the watchdog expires.</li>
+<li>The watchdog is the main protection against link loss. Keep the timeout short. Measure the distance the car travels after a link drop at your test speed and tune <code>COMMAND_TIMEOUT_MS</code> from that.</li>
+<li>Keep a physical power switch on the battery.</li>
+<li>Test with the wheels off the ground before any driving tests.</li>
+<li>Manual override (Stage 2) must always be able to send <code>S</code>, and it takes priority over autonomous commands.</li>
+<li><strong>Local emergency stop (planned):</strong> once the HC-SR04 is wired, the Arduino refuses forward motion below a set distance, whatever the laptop sends. This runs on the Arduino so it keeps working if Wi-Fi drops.</li>
+<li>Skid steer scrubs the tyres when turning. Four driven wheels turn more slowly than two and draw more current doing it; expect turns to need more speed than on a 2WD car.</li>
+</ul>
+<h2 id="8-testing">8. Testing</h2>
+<p>Each layer is tested alone before connecting the next:</p>
+<ol>
+<li>One motor at a time, before anything is in parallel. Confirm each of the four turns the right way.</li>
+<li>Both motors of one side in parallel on one channel. Measure the current; compare with one motor alone.</li>
+<li>Motors: <code>T</code> self-test over USB serial. See README.</li>
+<li>Watchdog: send <code>F</code>, then stop sending. The car must stop within about 0.5 s.</li>
+<li>Rangefinder alone: print the distance over serial, check it against a tape measure at 10, 50 and 200 cm.</li>
+<li>Link: send commands from the ESP32-CAM to the Arduino with the laptop out of the loop. Check that a dropped Wi-Fi connection stops the car.</li>
+<li>Video: check the stream latency and frame rate from the laptop.</li>
+<li>Closed loop: laptop decides commands; test at low speed on a clear floor.</li>
+</ol>
+<h2 id="9-open-questions">9. Open questions</h2>
+<ul>
+<li>Battery voltage and pack type. Four AA cells give 6 V, which is low for four motors under load; six cells or a 2S Li-ion pack may be needed.</li>
+<li>Whether one L298N can carry four motors, or whether to use two (section 2.1).</li>
+<li>Whether to keep the Uno for Stage 3 or move to a board with more serial ports.</li>
+<li>Link baud rate and pins (section 4).</li>
+<li>Whether the Arduino or the laptop enforces the minimum time between commands.</li>
+<li>The stop distance for the rangefinder, and whether it also slows the car before stopping.</li>
+</ul>
+  </div>
+<nav class="pager"><a class="pager-link prev" href="bom.html"><em>Previous</em>What to buy</a></nav>
+</article>
+</main>
+<script src="course.js"></script>
+</body>
+</html>

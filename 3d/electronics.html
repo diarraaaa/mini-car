@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini-car : électronique 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #16181d; overflow: hidden;
+               font-family: system-ui, sans-serif; color: #eee; }
+  #panel { position: absolute; top: 12px; left: 12px; background: rgba(8,10,14,.78);
+           padding: 12px 14px; border-radius: 10px; font-size: 13px; max-width: 250px;
+           backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.08); }
+  #panel h1 { font-size: 15px; margin: 0 0 8px; }
+  #panel label { display: block; margin: 4px 0; cursor: pointer; }
+  #panel button { margin-top: 8px; width: 100%; padding: 5px; cursor: pointer;
+                  background: #2b3140; color: #eee; border: 1px solid #454c5e; border-radius: 5px; }
+  #panel small { display: block; color: #9aa0ab; margin-top: 10px; line-height: 1.45; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="panel">
+  <h1>Mini-car : électronique</h1>
+  <div id="toggles"></div>
+  <button id="explode">Vue éclatée</button>
+  <small>
+    Glisser : tourner · Molette : zoom · Clic droit : déplacer.<br>
+    Dimensions en mm, approximatives. À vérifier sur tes pièces réelles.
+  </small>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// =====================================================================
+// Scene, renderer, lighting
+// =====================================================================
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x16181d);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 1, 6000);
+camera.position.set(300, 240, 360);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.3;
+document.body.appendChild(renderer.domElement);
+
+// An environment map is what makes metal and solder mask read as real
+// material rather than flat colour.
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 42, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x20242c, 0.55));
+
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(150, 330, 180);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0008;
+Object.assign(key.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, far: 900 });
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0x9fb4ff, 0.5);
+fill.position.set(-200, 120, -150);
+scene.add(fill);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(1200, 1200),
+  new THREE.MeshStandardMaterial({ color: 0x23262d, roughness: 0.95 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+const grid = new THREE.GridHelper(480, 48, 0x3a3f4a, 0x2c3038);
+grid.position.y = 0.1;
+scene.add(grid);
+
+// =====================================================================
+// Material and geometry helpers
+// =====================================================================
+const PCB_T = 1.6;              // standard PCB thickness, mm
+
+// Solder mask: slightly glossy, non-metal, with a clearcoat.
+const soldermask = (color) => new THREE.MeshPhysicalMaterial({
+  color, roughness: 0.42, metalness: 0.0, clearcoat: 0.55, clearcoatRoughness: 0.35,
+});
+const metalMat = (color, rough = 0.28) =>
+  new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.92 });
+const plasticMat = (color, rough = 0.55) =>
+  new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.0 });
+const GOLD = metalMat(0xd4a94a, 0.3);
+const TIN = metalMat(0xb8bcc4, 0.35);
+const BLACK_PLASTIC = plasticMat(0x14151a, 0.6);
+
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const cyl = (r, h, seg = 20) => new THREE.CylinderGeometry(r, r, h, seg);
+
+function mesh(parent, geo, mat, x, y, z, rot) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  if (rot) m.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+// Rounded rectangle as a THREE.Shape, centred on the origin.
+function roundedRectShape(w, d, r) {
+  const s = new THREE.Shape();
+  const x = w / 2, z = d / 2;
+  s.moveTo(-x + r, -z);
+  s.lineTo(x - r, -z);  s.quadraticCurveTo(x, -z, x, -z + r);
+  s.lineTo(x, z - r);   s.quadraticCurveTo(x, z, x - r, z);
+  s.lineTo(-x + r, z);  s.quadraticCurveTo(-x, z, -x, z - r);
+  s.lineTo(-x, -z + r); s.quadraticCurveTo(-x, -z, -x + r, -z);
+  return s;
+}
+
+// Punch mounting holes into a board outline.
+function addHoles(shape, holes, r) {
+  for (const [hx, hz] of holes) {
+    const h = new THREE.Path();
+    h.absarc(hx, hz, r, 0, Math.PI * 2, true);
+    shape.holes.push(h);
+  }
+}
+
+// Build a PCB from a Shape. Extruded along Y, so the board lies flat.
+function pcb(parent, shape, mat, thickness = PCB_T) {
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+  geo.rotateX(Math.PI / 2);          // extrude along -Y
+  geo.translate(0, thickness, 0);    // bottom at y=0
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+// A female pin header: black body with recessed gold contacts.
+function femaleHeader(parent, x, z, n, axis, y = PCB_T) {
+  const pitch = 2.54, h = 8.5, w = 2.54;
+  const len = n * pitch;
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const body = axis === 'x' ? box(len, h, w) : box(w, h, len);
+  mesh(g, body, BLACK_PLASTIC, 0, h / 2, 0);
+  for (let i = 0; i < n; i++) {
+    const o = (i - (n - 1) / 2) * pitch;
+    mesh(g, box(1.5, 0.6, 1.5), GOLD,
+         axis === 'x' ? o : 0, h - 0.9, axis === 'x' ? 0 : o);
+  }
+  parent.add(g);
+  return g;
+}
+
+// A male pin header: black base with square gold pins sticking up.
+function maleHeader(parent, x, z, n, axis, y = PCB_T, pinH = 6) {
+  const pitch = 2.54;
+  const len = n * pitch;
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  mesh(g, axis === 'x' ? box(len, 2.5, 2.54) : box(2.54, 2.5, len), BLACK_PLASTIC, 0, 1.25, 0);
+  for (let i = 0; i < n; i++) {
+    const o = (i - (n - 1) / 2) * pitch;
+    mesh(g, box(0.64, pinH, 0.64), GOLD,
+         axis === 'x' ? o : 0, 2.5 + pinH / 2, axis === 'x' ? 0 : o);
+  }
+  parent.add(g);
+  return g;
+}
+
+// Electrolytic capacitor: aluminium can with a dark sleeve and a top cross.
+function elcap(parent, x, z, r, h) {
+  const g = new THREE.Group();
+  g.position.set(x, PCB_T, z);
+  mesh(g, cyl(r, h), plasticMat(0x1b1f2b, 0.45), 0, h / 2, 0);
+  mesh(g, cyl(r * 0.95, 0.4), TIN, 0, h, 0);
+  mesh(g, box(r * 1.7, 0.3, 0.35), plasticMat(0x33373f), 0, h + 0.25, 0);
+  parent.add(g);
+  return g;
+}
+
+// Silkscreen / label drawn on a canvas and laid just above the board.
+function silkscreen(parent, w, d, draw, y = PCB_T + 0.06) {
+  const px = 12;                    // pixels per mm
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * px);
+  c.height = Math.round(d * px);
+  const ctx = c.getContext('2d');
+  ctx.scale(px, px);
+  draw(ctx, w, d);
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 8;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, d),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(0, y, 0);
+  parent.add(m);
+  return m;
+}
+
+// =====================================================================
+// Part registry (drives the toggle panel and the exploded view)
+// =====================================================================
+const parts = {};
+function part(name, explodeDir = [0, 1, 0]) {
+  const g = new THREE.Group();
+  g.name = name;
+  g.userData.home = new THREE.Vector3();
+  g.userData.dir = new THREE.Vector3(...explodeDir);
+  scene.add(g);
+  parts[name] = g;
+  return g;
+}
+
+const PLATE_TOP = 46;               // top surface of the chassis plate
+const STANDOFF = 8;                 // nylon standoff height under each board
+const AXLE_Y = 33;                  // wheel centre height = tyre radius
+const AXLE_Z = [60, -60];           // front and rear axle positions
+const MOTOR_X = 52;                 // gearbox centre, under the plate
+const WHEEL_X = 90;                 // wheel centre: 180 mm track, clear of
+                                    // the 150 mm plate (half-width 75)
+
+// Boards sit on top of the plate, inside |x| < 75, so nothing on deck can
+// reach the wheels. Keep boards inboard of the motor slots at |x| = 52.
+
+// =====================================================================
+// Chassis plate, standoffs, caster
+// =====================================================================
+{
+  const g = part('Châssis', [0, -1, 0]);
+
+  // Clear acrylic 4WD plate, about 150 x 240 mm, with the motor cut-outs
+  // on both sides, like the chassis in the kit photo.
+  const plateShape = roundedRectShape(150, 240, 12);
+  // Four motor cut-outs (slots the gearboxes poke through)
+  for (const sx of [-1, 1]) {
+    for (const cz of AXLE_Z) {
+      const slot = new THREE.Path();
+      const cx = sx * MOTOR_X, hw = 9, hd = 24;
+      slot.moveTo(cx - hw, cz - hd);
+      slot.lineTo(cx + hw, cz - hd);
+      slot.lineTo(cx + hw, cz + hd);
+      slot.lineTo(cx - hw, cz + hd);
+      plateShape.holes.push(slot);
+    }
+  }
+  addHoles(plateShape, [
+    [-30, -105], [30, -105], [-30, 105], [30, 105],
+    [-66, -20], [66, -20], [-66, 20], [66, 20],
+    [-20, 0], [20, 0], [-40, -30], [40, -30],
+  ], 2);
+
+  const acrylic = new THREE.MeshPhysicalMaterial({
+    color: 0xf2f8fa, roughness: 0.04, metalness: 0,
+    transmission: 0.96, thickness: 2.0, ior: 1.49,
+    clearcoat: 1, clearcoatRoughness: 0.03,
+    transparent: true, opacity: 1, side: THREE.DoubleSide,
+  });
+  const plate = pcb(g, plateShape, acrylic, 3);
+  plate.position.y = PLATE_TOP - 3;
+  plate.castShadow = false;        // a clear plate should not cast a hard shadow
+}
+
+// Nylon standoffs under each board, drawn with the board group.
+function standoffs(g, positions) {
+  for (const [x, z] of positions) {
+    mesh(g, cyl(3, STANDOFF, 12), plasticMat(0xe8e4d8, 0.7), x, STANDOFF / 2, z);
+    mesh(g, cyl(1.4, STANDOFF + 4, 10), TIN, x, STANDOFF / 2, z);
+  }
+}
+
+// Mount a board group on the plate at (x, z), rotated by `rot` radians.
+function mount(name, x, z, rot = 0, dir = [0, 1, 0]) {
+  const g = part(name, dir);
+  g.position.set(x, PLATE_TOP, z);
+  g.rotation.y = rot;
+  g.userData.home.copy(g.position);
+  return g;
+}
+
+// =====================================================================
+// Arduino Uno R3  (68.6 x 53.4 mm)
+// Outline, hole pattern and part placement follow the Rev3 board photo
+// and the bq UNO pinout drawing. Treat the numbers as close, not exact.
+// =====================================================================
+{
+  // Turned 90 deg so the long edge runs along the car, keeping it
+  // inboard of the wheels. USB and power face the left-hand side.
+  const g = mount('Arduino Uno', -14, 16, Math.PI / 2);
+  const W = 68.6, D = 53.4;
+  standoffs(g, [[-20.3, -24.1], [19.0, -18.9], [19.0, 9.1], [-19.0, 23.2]]);
+
+  const bd = new THREE.Group();
+  bd.position.y = STANDOFF;
+  g.add(bd);
+
+  // Outline: rounded rect with the notch cut out of the top-right corner.
+  const shape = roundedRectShape(W, D, 3.2);
+  addHoles(shape, [[-20.3, -24.1], [19.0, -18.9], [19.0, 9.1], [-19.0, 23.2]], 1.6);
+  pcb(bd, shape, soldermask(0x1d6ca8));
+
+  const top = PCB_T;
+
+  // --- Connectors on the left edge ---
+  // USB-B: metal shell on a black base, overhanging the board edge
+  mesh(bd, box(16, 11, 12), metalMat(0xd2d6dc, 0.25), -29.5, top + 5.5, 12.5);
+  mesh(bd, box(2, 7.5, 8.5), plasticMat(0xf2f2f2, 0.5), -37.8, top + 5.0, 12.5);
+  // Barrel jack
+  mesh(bd, box(9, 11, 13.5), BLACK_PLASTIC, -30.5, top + 5.5, -14);
+  mesh(bd, cyl(4.2, 3, 18), BLACK_PLASTIC, -36.0, top + 5.5, -14, [0, 0, Math.PI / 2]);
+  mesh(bd, cyl(1.1, 9, 10), TIN, -34.0, top + 5.5, -14, [0, 0, Math.PI / 2]);
+
+  // --- Female headers (shield connectors) ---
+  femaleHeader(bd, 7.0, 23.5, 10, 'x', top);    // D8..D13, GND, AREF
+  femaleHeader(bd, -13.5, 23.5, 8, 'x', top);   // D0..D7
+  femaleHeader(bd, -11.0, -23.5, 8, 'x', top);  // POWER
+  femaleHeader(bd, 10.5, -23.5, 6, 'x', top);   // ANALOG IN
+
+  // --- ATmega328P in a DIP-28 socket-style package ---
+  const mcu = new THREE.Group();
+  mcu.position.set(0, top, -2);
+  mesh(mcu, box(35, 4, 10.5), plasticMat(0x191c22, 0.5), 0, 2, 0);
+  mesh(mcu, cyl(1.6, 0.6, 14), plasticMat(0x2a2e36), -14.5, 4.0, 0);  // pin-1 dimple
+  for (let i = 0; i < 14; i++) {                                      // DIP legs
+    const x = -16.5 + i * 2.54;
+    mesh(mcu, box(0.9, 1.6, 1.4), TIN, x, 1.0, 6.0);
+    mesh(mcu, box(0.9, 1.6, 1.4), TIN, x, 1.0, -6.0);
+  }
+  bd.add(mcu);
+
+  // --- ATmega16U2 (USB interface), quartz crystal, regulator ---
+  mesh(bd, box(7, 1.2, 7), plasticMat(0x191c22, 0.5), -21, top + 0.6, 2.5);
+  mesh(bd, box(11, 4.2, 4.5), metalMat(0xc3c7cf, 0.3), -14.5, top + 2.1, -8.5);
+  mesh(bd, box(10, 4.5, 6), plasticMat(0x191c22, 0.5), -24, top + 2.2, -8);
+
+  // --- Electrolytics, ICSP headers, reset button, LEDs ---
+  elcap(bd, -4.5, -16, 3.2, 7).position.y = top;
+  elcap(bd, 4.5, -16, 3.2, 7).position.y = top;
+  maleHeader(bd, 27.5, -3.0, 3, 'x', top, 5.5);   // ICSP (drawn as 2 rows of 3)
+  maleHeader(bd, 27.5, -0.5, 3, 'x', top, 5.5);
+  maleHeader(bd, -17.5, 14.0, 3, 'x', top, 5.5);  // ICSP2
+  maleHeader(bd, -17.5, 16.5, 3, 'x', top, 5.5);
+  mesh(bd, box(6, 3.5, 6), plasticMat(0xe8e8e8, 0.5), 22.5, top + 1.75, 19);
+  mesh(bd, cyl(1.7, 1.5, 14), plasticMat(0xcf3a2c, 0.4), 22.5, top + 4.2, 19);
+  const ledOn = new THREE.MeshStandardMaterial({
+    color: 0x6cf06c, emissive: 0x3fbf3f, emissiveIntensity: 1.6, roughness: 0.3 });
+  mesh(bd, box(1.6, 0.9, 3.2), ledOn, 14, top + 0.45, 16);
+  mesh(bd, box(1.6, 0.9, 3.2), ledOn, -6, top + 0.45, 10);
+
+  // --- Silkscreen: the white logo and labels ---
+  silkscreen(bd, W, D, (ctx, w, d) => {
+    ctx.translate(w / 2, d / 2);
+    ctx.scale(1, -1);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 5px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('UNO', 6, 10);
+    ctx.font = 'bold 3px system-ui, sans-serif';
+    ctx.fillText('ARDUINO', -6, 10);
+    ctx.font = '1.6px system-ui, sans-serif';
+    ctx.fillText('DIGITAL (PWM~)', 0, 20);
+    ctx.fillText('POWER', -11, -19);
+    ctx.fillText('ANALOG IN', 10, -19);
+    ctx.font = '1.3px system-ui, sans-serif';
+    ctx.fillText('WWW.ARDUINO.CC  MADE IN ITALY', 16, -4);
+    // Infinity mark
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.arc(2.6, 14.6, 2.0, 0, Math.PI * 2);
+    ctx.arc(7.4, 14.6, 2.0, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+}
+
+// =====================================================================
+// L298N motor driver (43 x 43 mm board, ~37 mm hole spacing,
+// heatsink about 28 mm tall). Red solder mask, three blue terminals.
+// =====================================================================
+{
+  const g = mount('L298N', 0, -48, 0);
+  const W = 43, D = 43, HS = 18.5;
+  standoffs(g, [[-18.5, -18.5], [18.5, -18.5], [-18.5, 18.5], [18.5, 18.5]]);
+
+  const bd = new THREE.Group();
+  bd.position.y = STANDOFF;
+  g.add(bd);
+
+  const shape = roundedRectShape(W, D, 2);
+  addHoles(shape, [[-18.5, -18.5], [18.5, -18.5], [-18.5, 18.5], [18.5, 18.5]], 1.6);
+  pcb(bd, shape, soldermask(0xb01f20));
+  const top = PCB_T;
+
+  // Heatsink: black anodised block with fins
+  const hs = new THREE.Group();
+  hs.position.set(0, top, 2);
+  mesh(hs, box(26, 4, 16), plasticMat(0x191b1f, 0.52), 0, 2, 0);
+  for (let i = 0; i < 9; i++) {
+    mesh(hs, box(1.6, HS, 16), plasticMat(0x1d2025, 0.5), -10.4 + i * 2.6, 4 + HS / 2, 0);
+  }
+  bd.add(hs);
+  // L298N chip in its Multiwatt-15 package, bolted to the heatsink
+  mesh(bd, box(22, 10, 4.8), plasticMat(0x15171b, 0.55), 0, top + 5, -6.5);
+  mesh(bd, box(22, 2.5, 1.2), TIN, 0, top + 10.5, -6.5);
+  for (let i = 0; i < 15; i++) {
+    mesh(bd, box(0.7, 4.5, 0.5), TIN, -8.8 + i * 1.27, top + 2.2, -9.0);
+  }
+
+  // Screw terminal blocks: two 2-way for the motors, one 3-way for power
+  function terminal(x, z, n, rot) {
+    const t = new THREE.Group();
+    t.position.set(x, top, z);
+    t.rotation.y = rot;
+    const w = n * 5.08;
+    mesh(t, box(w, 10, 8), plasticMat(0x1452a8, 0.45), 0, 5, 0);
+    for (let i = 0; i < n; i++) {
+      const o = (i - (n - 1) / 2) * 5.08;
+      mesh(t, cyl(1.5, 1.2, 14), TIN, o, 10.1, -1.2);        // screw head
+      mesh(t, box(3.4, 3.4, 1.2), metalMat(0xb0b5bd, 0.4), o, 3, 4.3); // wire mouth
+    }
+    bd.add(t);
+  }
+  terminal(-9.5, 18.0, 2, 0);
+  terminal(9.5, 18.0, 2, 0);
+  terminal(0, -18.0, 3, Math.PI);
+
+  // Logic pin header (IN1..IN4) and the ENA / ENB / 5V jumpers
+  maleHeader(bd, -2, -11.5, 4, 'x', top, 6);
+  for (const x of [-16, 16]) {
+    maleHeader(bd, x, 6, 2, 'z', top, 6);
+    mesh(bd, box(2.6, 5, 6.2), plasticMat(0x1452a8, 0.45), x, top + 8, 6);
+  }
+  // 78M05 regulator and the electrolytic cap
+  mesh(bd, box(5, 7, 2.6), plasticMat(0x15171b, 0.55), 15, top + 3.5, -8);
+  elcap(bd, -14, -4, 3.2, 7).position.y = top;
+  // Power-on LED
+  mesh(bd, box(1.6, 0.9, 3.2), new THREE.MeshStandardMaterial({
+    color: 0xff5a4a, emissive: 0xd03020, emissiveIntensity: 1.6, roughness: 0.3 }),
+    8, top + 0.45, -13);
+
+  silkscreen(bd, W, D, (ctx, w, d) => {
+    ctx.translate(w / 2, d / 2);
+    ctx.scale(1, -1);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 2.4px system-ui, sans-serif';
+    ctx.fillText('L298N', -13, 10);
+    ctx.font = '1.5px system-ui, sans-serif';
+    ctx.fillText('OUT1 OUT2', -9.5, 13.0);
+    ctx.fillText('OUT3 OUT4', 9.5, 13.0);
+    ctx.fillText('+12V  GND  +5V', 0, -13.5);
+    ctx.fillText('IN1 IN2 IN3 IN4', -2, -7.5);
+    ctx.fillText('ENA', -16, 1.5);
+    ctx.fillText('ENB', 16, 1.5);
+  });
+}
+
+// =====================================================================
+// ESP32-CAM, AI-Thinker (27 x 40.5 mm) with the OV2640 module.
+// Mounted at the FRONT of the car on a mast, tilted down so the lens
+// looks at the road ahead — the view a lane follower needs.
+// =====================================================================
+{
+  const g = mount('ESP32-CAM', 0, 72, 0);
+  const W = 27, D = 40.5;
+
+  // Mast: an L-bracket standing on the plate
+  mesh(g, box(30, 4, 16), plasticMat(0x2e3238, 0.6), 0, 2, 0);
+  mesh(g, box(6, 62, 5), plasticMat(0x2e3238, 0.6), -11, 33, -2);
+  mesh(g, box(6, 62, 5), plasticMat(0x2e3238, 0.6), 11, 33, -2);
+  mesh(g, box(30, 6, 5), plasticMat(0x2e3238, 0.6), 0, 64, -2);
+
+  // The lens looks along the board's local +Y. Rotating 90 deg about X
+  // aims it at +Z (straight ahead); 110 deg tips it 20 deg down at the road.
+  const bd = new THREE.Group();
+  bd.position.set(0, 68, 0);
+  bd.rotation.x = THREE.MathUtils.degToRad(110);
+  g.add(bd);
+
+  pcb(bd, roundedRectShape(W, D, 1.5), soldermask(0x1b2742));
+  const top = PCB_T;
+
+  // ESP32-S module: metal shield can, with the ceramic antenna beyond it
+  mesh(bd, box(16, 2.6, 18), metalMat(0xcfd3da, 0.3), 0, top + 1.3, -2);
+  mesh(bd, box(15.4, 0.3, 17.4), metalMat(0xb9bec6, 0.35), 0, top + 2.65, -2);
+  mesh(bd, box(12, 1.2, 6), plasticMat(0xf3f0e6, 0.5), 0, top + 0.6, 12);
+  mesh(bd, box(2.5, 1.0, 2.5), metalMat(0xd8dce2, 0.3), 8, top + 0.5, 7.5);  // IPEX
+
+  // Camera: FPC connector on the board, flex cable, OV2640 module on top
+  mesh(bd, box(14, 2.4, 3), plasticMat(0x2a2d33, 0.5), 0, top + 1.2, -14);
+  const cam = new THREE.Group();
+  cam.position.set(0, top + 2.4, -14);
+  mesh(cam, box(8.5, 5.5, 8.5), plasticMat(0x15171b, 0.5), 0, 2.75, 0);
+  mesh(cam, cyl(3.4, 3.2, 28), plasticMat(0x0c0d10, 0.35), 0, 7.1, 0);
+  mesh(cam, cyl(2.4, 0.4, 28), new THREE.MeshPhysicalMaterial({
+    color: 0x101828, roughness: 0.05, metalness: 0.1, clearcoat: 1 }), 0, 8.8, 0);
+  bd.add(cam);
+
+  // microSD slot and the white flash LED
+  mesh(bd, box(14, 1.8, 12), metalMat(0xc2c6cd, 0.35), 0, top + 0.9, 13.5);
+  mesh(bd, box(3.4, 1.2, 3.4), new THREE.MeshStandardMaterial({
+    color: 0xfff6d8, emissive: 0xfff0c0, emissiveIntensity: 1.2, roughness: 0.3 }),
+    9.5, top + 0.6, -12);
+
+  // The two 8-pin headers on the long edges, pointing down through the board
+  maleHeader(bd, -11.5, 2, 8, 'z', top, 5);
+  maleHeader(bd, 11.5, 2, 8, 'z', top, 5);
+
+  silkscreen(bd, W, D, (ctx, w, d) => {
+    ctx.translate(w / 2, d / 2);
+    ctx.scale(1, -1);
+    ctx.fillStyle = '#e8ecf5';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 2px system-ui, sans-serif';
+    ctx.fillText('ESP32-CAM', 0, 17);
+    ctx.font = '1.2px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ['5V','GND','IO12','IO13','IO15','IO14','IO2','IO4'].forEach((t, i) =>
+      ctx.fillText(t, -9.5, 9 - i * 2.54));
+    ctx.textAlign = 'left';
+    ['3V3','IO16','IO0','GND','VCC','U0R','U0T','GND'].forEach((t, i) =>
+      ctx.fillText(t, 9.5, 9 - i * 2.54));
+  });
+}
+
+// =====================================================================
+// HC-SR04 ultrasonic rangefinder (45 x 20 mm board, two 16 mm
+// transducers). Mounted on the front bumper, looking straight ahead,
+// to measure the distance to an obstacle.
+// =====================================================================
+{
+  const g = mount('Capteur HC-SR04', 0, 104, 0);
+
+  // Bumper bracket
+  mesh(g, box(52, 4, 12), plasticMat(0x2e3238, 0.6), 0, 2, 0);
+  mesh(g, box(52, 26, 4), plasticMat(0x2e3238, 0.6), 0, 15, -5);
+
+  // The board stands vertical, transducers facing +z (forwards)
+  const bd = new THREE.Group();
+  bd.position.set(0, 18, 0);
+  bd.rotation.x = Math.PI / 2;      // board plane vertical, +Y local -> +Z world
+  g.add(bd);
+
+  const shape = roundedRectShape(45, 20, 1.5);
+  addHoles(shape, [[-19.5, 0], [19.5, 0]], 1.6);
+  pcb(bd, shape, soldermask(0x1a4a9c));
+  const top = PCB_T;
+
+  // The two 16 mm transducer cans: T (transmit) and R (receive)
+  for (const x of [-13.5, 13.5]) {
+    mesh(bd, cyl(8, 12, 28), metalMat(0xadb2b9, 0.32), x, top + 6, 0);
+    mesh(bd, cyl(7.3, 0.6, 28), plasticMat(0x15171b, 0.6), x, top + 12.2, 0);
+    // The mesh grille across the face
+    for (let i = -3; i <= 3; i++) {
+      mesh(bd, box(14, 0.3, 0.5), plasticMat(0x33373f, 0.6), x, top + 12.4, i * 1.9);
+    }
+  }
+  // The crystal can between the two transducers, and the driver ICs
+  mesh(bd, cyl(3.2, 7, 18), metalMat(0xc3c7cf, 0.3), 0, top + 3.5, 3);
+  mesh(bd, box(6, 1.2, 4), plasticMat(0x15171b, 0.55), 0, top + 0.6, -4);
+  // 4-pin header (VCC, TRIG, ECHO, GND) along the bottom edge
+  maleHeader(bd, 0, -8.2, 4, 'x', top, 6);
+
+  silkscreen(bd, 45, 20, (ctx, w, d) => {
+    ctx.translate(w / 2, d / 2);
+    ctx.scale(1, -1);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 2.2px system-ui, sans-serif';
+    ctx.fillText('HC-SR04', 0, -1);
+    ctx.font = '1.4px system-ui, sans-serif';
+    ctx.fillText('T', -13.5, 8.5);
+    ctx.fillText('R', 13.5, 8.5);
+    ctx.fillText('Vcc Trig Echo Gnd', 0, -6.6);
+  });
+}
+
+// =====================================================================
+// 5 V buck converter (planned) — small blue module
+// =====================================================================
+{
+  const g = mount('Buck 5V (prévu)', 44, -2, 0);
+  standoffs(g, [[-18, 0], [18, 0]]);
+  const bd = new THREE.Group();
+  bd.position.y = STANDOFF;
+  g.add(bd);
+
+  const shape = roundedRectShape(43, 21, 1.5);
+  addHoles(shape, [[-18, 0], [18, 0]], 1.6);
+  pcb(bd, shape, soldermask(0x1d4ed8));
+  const top = PCB_T;
+  mesh(bd, box(10, 7, 10), plasticMat(0x23252b, 0.6), -7, top + 3.5, 0);   // inductor
+  mesh(bd, box(6, 3, 5), plasticMat(0x15171b, 0.5), 2, top + 1.5, 4);      // buck IC
+  elcap(bd, 9, -4, 3, 6).position.y = top;
+  mesh(bd, cyl(2.4, 4.5, 16), plasticMat(0x2b61d8, 0.4), 16, top + 2.2, 0); // trim pot
+  mesh(bd, box(3.6, 0.5, 0.8), metalMat(0xd8c070, 0.3), 16, top + 4.6, 0);
+  maleHeader(bd, -18, 7, 2, 'x', top, 5);
+  maleHeader(bd, 18, 7, 2, 'x', top, 5);
+}
+
+// =====================================================================
+// 4 x AA battery holder, slung UNDER the deck. That is where it goes on
+// these chassis: it keeps the top free and puts the mass low down.
+// =====================================================================
+{
+  const g = mount('Batterie 4xAA', 0, -28, 0, [0, -1, 0]);
+  const h = new THREE.Group();
+  h.position.y = -30;              // hang below the plate
+  g.add(h);
+  // Shell with four cell wells
+  mesh(h, box(58, 3, 60), plasticMat(0x1d1f24, 0.65), 0, 1.5, 0);
+  for (let i = 0; i < 4; i++) {
+    const z = -21 + i * 14;
+    mesh(h, box(58, 15, 2), plasticMat(0x1d1f24, 0.65), 0, 10.5, z - 7);
+    const cell = mesh(h, cyl(7.2, 50, 24), plasticMat(0x1f6fb2, 0.5), 0, 10.5, z,
+                      [0, 0, Math.PI / 2]);
+    cell.scale.set(1, 0.98, 1);
+    mesh(h, cyl(3, 1.5, 16), metalMat(0xbfc3c9, 0.35), 25.5, 10.5, z, [0, 0, Math.PI / 2]);
+    mesh(h, box(1, 6, 6), metalMat(0xa8acb3, 0.4), -28.5, 10.5, z);   // spring contact
+  }
+  mesh(h, box(58, 15, 2), plasticMat(0x1d1f24, 0.65), 0, 10.5, 30);
+  // Switch and leads
+  mesh(h, box(12, 7, 8), plasticMat(0x2a2d33, 0.5), 20, 21, -30);
+  mesh(h, box(4, 4, 3), plasticMat(0xd03020, 0.4), 20, 25, -31);
+  // Leads running up to the L298N power terminals
+  const lead = (color, x) => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x, 10, -31), new THREE.Vector3(x, 22, -38),
+      new THREE.Vector3(x, 32, -30), new THREE.Vector3(x, 33, -18),
+    ]);
+    mesh(h, new THREE.TubeGeometry(curve, 28, 0.9, 8), plasticMat(color, 0.5), 0, 0, 0);
+  };
+  lead(0xcf2b22, -6);
+  lead(0x14161a, -2);
+}
+
+// =====================================================================
+// TT gear motors and wheels
+// =====================================================================
+// Four TT gear motors, one per wheel. The yellow gearbox sits inboard,
+// the silver can points inward, the shaft goes out to the wheel.
+{
+  const g = part('Moteurs DC', [0, -1, 0]);
+  for (const sx of [-1, 1]) {
+    for (const cz of AXLE_Z) {
+      const m = new THREE.Group();
+      m.position.set(sx * MOTOR_X, AXLE_Y, cz);
+      m.scale.x = sx;                     // mirror the right-hand motor
+      // Cans point towards the middle of the car, as on a real 4WD build.
+      const cs = cz > 0 ? -1 : 1;
+      // Yellow gearbox housing (two half-shells, as moulded)
+      mesh(m, box(22.5, 22, 37), plasticMat(0xe8b61c, 0.45), 0, 0, 0);
+      mesh(m, box(23.1, 9, 37.4), plasticMat(0xd09c0f, 0.45), 0, -1.5, 0);
+      mesh(m, box(23.1, 1.2, 37.4), plasticMat(0xb8880c, 0.5), 0, 4.5, 0);
+      // Motor can, lying across the gearbox
+      mesh(m, cyl(10.5, 24, 26), metalMat(0xb3b8bf, 0.32), -3, 0, cs * 26,
+           [Math.PI / 2, 0, 0]);
+      mesh(m, cyl(10.8, 2.2, 26), plasticMat(0x1d1f24, 0.6), -3, 0, cs * 13.5,
+           [Math.PI / 2, 0, 0]);
+      mesh(m, box(5, 1, 9), plasticMat(0xcf2b22, 0.5), -3, 9, cs * 36);   // + tab
+      mesh(m, box(5, 1, 9), plasticMat(0x14161a, 0.5), -3, -9, cs * 36);  // - tab
+      // Output shaft (double-D): from inside the gearbox out to the
+      // outer face of the wheel, and no further.
+      const x0 = 8, x1 = (WHEEL_X - MOTOR_X) + 14;
+      mesh(m, cyl(2.7, x1 - x0, 16), metalMat(0xcbd0d7, 0.28),
+           (x0 + x1) / 2, 0, 0, [0, 0, Math.PI / 2]);
+      // Steel L-bracket from the kit, bolting the motor under the plate
+      mesh(m, box(2, 26, 30), metalMat(0x9aa0a8, 0.4), 12.5, 4, 0);
+      mesh(m, box(14, 2, 30), metalMat(0x9aa0a8, 0.4), 6, 16, 0);
+      g.add(m);
+    }
+  }
+}
+
+{
+  const g = part('Roues', [1, 0, 0]);
+  for (const sx of [-1, 1]) {
+    for (const cz of AXLE_Z) {
+      const w = new THREE.Group();
+      w.position.set(sx * WHEEL_X, AXLE_Y, cz);
+      w.rotation.z = Math.PI / 2;        // cylinder axis along X
+      // Black tyre, 66 mm across, with a chunky tread that just reaches
+      // the rolling radius so the wheel sits exactly on the ground.
+      mesh(w, cyl(30.5, 26, 56), plasticMat(0x121316, 0.88), 0, 0, 0);
+      for (let i = 0; i < 28; i++) {
+        const a = (i / 28) * Math.PI * 2;
+        mesh(w, box(5, 27.5, 3), plasticMat(0x191a1e, 0.9),
+             Math.cos(a) * 30.4, 0, Math.sin(a) * 30.4, [0, -a, 0]);
+      }
+      mesh(w, new THREE.TorusGeometry(29.5, 2.8, 10, 56), plasticMat(0x1a1b20, 0.9),
+           0, 12.5, 0, [Math.PI / 2, 0, 0]);
+      mesh(w, new THREE.TorusGeometry(29.5, 2.8, 10, 56), plasticMat(0x1a1b20, 0.9),
+           0, -12.5, 0, [Math.PI / 2, 0, 0]);
+      // Yellow five-spoke hub, like the kit wheels
+      mesh(w, cyl(22, 25, 40), plasticMat(0xe8b61c, 0.45), 0, 0, 0);
+      mesh(w, cyl(23.5, 4, 40), plasticMat(0xd09c0f, 0.45), 0, 11, 0);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        mesh(w, box(7, 26, 20), plasticMat(0xe8b61c, 0.45),
+             Math.cos(a) * 13, 0, Math.sin(a) * 13, [0, -a, 0]);
+      }
+      mesh(w, cyl(7, 27, 24), plasticMat(0xc89405, 0.45), 0, 0, 0);
+      mesh(w, cyl(3, 28, 16), metalMat(0xa8adb5, 0.35), 0, 0, 0);
+      g.add(w);
+    }
+  }
+}
+
+// =====================================================================
+// Panel: visibility toggles and the exploded view
+// =====================================================================
+const togglesEl = document.getElementById('toggles');
+for (const [name, group] of Object.entries(parts)) {
+  group.userData.home.copy(group.position);
+  const label = document.createElement('label');
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = true;
+  cb.addEventListener('change', () => { group.visible = cb.checked; });
+  label.append(cb, ' ', name);
+  togglesEl.appendChild(label);
+}
+
+let exploded = false, t = 0;
+document.getElementById('explode').addEventListener('click', (e) => {
+  exploded = !exploded;
+  e.target.textContent = exploded ? 'Vue assemblée' : 'Vue éclatée';
+});
+
+// =====================================================================
+// Render loop
+// =====================================================================
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// Bounding box of every part, in mm, for checking the layout.
+// In the console: boxes() lists them, overlaps() lists any collisions.
+window.boxes = () => {
+  const out = {};
+  for (const [n, g] of Object.entries(parts)) {
+    const b = new THREE.Box3().setFromObject(g);
+    out[n] = { x: [+b.min.x.toFixed(1), +b.max.x.toFixed(1)],
+               y: [+b.min.y.toFixed(1), +b.max.y.toFixed(1)],
+               z: [+b.min.z.toFixed(1), +b.max.z.toFixed(1)] };
+  }
+  return out;
+};
+// Mesh-level clash check. Group boxes are too coarse: a wire routed past
+// a board would read as a collision. This compares individual meshes and
+// ignores touches smaller than `tol` mm, which are just parts seated
+// against each other (standoff on plate, shaft in wheel).
+window.overlaps = (tol = 1.0) => {
+  const names = Object.keys(parts);
+  const collect = (g) => {
+    const out = [];
+    g.updateWorldMatrix(true, true);
+    g.traverse(o => {
+      if (!o.isMesh || !o.geometry.attributes.position) return;
+      if (o.material && o.material.depthWrite === false) return;  // silkscreen decals
+      out.push(new THREE.Box3().setFromObject(o));
+    });
+    return out;
+  };
+  const sets = names.map(n => collect(parts[n]));
+  const hits = [];
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      let worst = null;
+      for (const a of sets[i]) for (const b of sets[j]) {
+        if (!a.intersectsBox(b)) continue;
+        const s = a.clone().intersect(b).getSize(new THREE.Vector3());
+        const d = Math.min(s.x, s.y, s.z);           // penetration depth
+        if (d <= tol) continue;
+        if (!worst || d > worst.depth) worst = { depth: +d.toFixed(1),
+          mm: [+s.x.toFixed(1), +s.y.toFixed(1), +s.z.toFixed(1)] };
+      }
+      if (worst) hits.push({ a: names[i], b: names[j], ...worst });
+    }
+  }
+  return hits.sort((p, q) => q.depth - p.depth);
+};
+
+// Handy from the browser console: view(x, y, z) jumps the camera there.
+window.view = (x, y, z) => {
+  const d = controls.enableDamping;
+  controls.enableDamping = false;
+  camera.position.set(x, y, z);
+  camera.lookAt(controls.target);
+  controls.update();
+  controls.enableDamping = d;
+  return camera.position.toArray();
+};
+
+const tmp = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const target = exploded ? 1 : 0;
+  t += (target - t) * 0.09;
+  for (const g of Object.values(parts)) {
+    tmp.copy(g.userData.dir).multiplyScalar(t * 55);
+    g.position.copy(g.userData.home).add(tmp);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

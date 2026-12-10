@@ -1,0 +1,387 @@
+<!doctype html>
+<!-- GENERATED FILE — do not edit by hand.
+     Edit the markdown in docs/ (or README.md), then run: python site/build.py
+     style.css and course.js are hand-written and are never overwritten. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to buy — Mini-car course</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Menu">☰</button>
+<aside id="sidebar">
+<a class="brand" href="index.html"><span class="brand-mark">⬣</span><span><strong>Mini-car</strong><em>build &amp; learn</em></span></a>
+<div class="progress-wrap"><div class="progress-bar"><i id="progress-fill"></i></div><span id="progress-label">0 of 5 read</span></div>
+<nav>
+<a class="nav-item" href="electronics-101.html" data-slug="electronics-101"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 1</em>Electronics from scratch</span></a>
+<a class="nav-item" href="reading-diagrams.html" data-slug="reading-diagrams"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 2</em>Reading diagrams</span></a>
+<a class="nav-item" href="build-guide.html" data-slug="build-guide"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 3</em>The build guide</span></a>
+<a class="nav-item active" href="bom.html" data-slug="bom"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 4</em>What to buy</span></a>
+<div class="subnav">
+<a href="#stage-1-basic-mobility">Stage 1 — basic mobility</a>
+<a href="#stage-2-voice-control">Stage 2 — voice control</a>
+<a href="#stage-3-camera-and-autonomy">Stage 3 — camera and autonomy</a>
+<a href="#test-equipment">Test equipment</a>
+<a href="#summary-what-to-buy-now-vs-later">Summary: what to buy now vs later</a>
+</div>
+<a class="nav-item" href="architecture.html" data-slug="architecture"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Reference</em>System architecture</span></a>
+<a class="nav-item extra" href="3d/electronics.html" target="_blank" rel="noopener"><span class="tick ghost" aria-hidden="true"></span><span class="nav-text"><em>Interactive</em>3D model of the car ↗</span></a>
+</nav>
+</aside>
+<main>
+<article>
+  <header class="chapter-head">
+    <p class="kicker">Chapter 4 &middot; about 12 min</p>
+    <h1>What to buy</h1>
+    <p class="blurb">Parts per stage, and the ones that will actually block you. Includes how to measure stall current.</p>
+    <label class="done-toggle">
+      <input type="checkbox" id="done" data-slug="bom">
+      <span>Mark this chapter as read</span>
+    </label>
+  </header>
+  <div class="prose">
+<p>What you actually need to buy, stage by stage. The point of splitting it
+this way is that <strong>Stage 1 needs almost nothing beyond the kit</strong> — don't
+buy the Stage 3 parts until Stage 1 drives.</p>
+<p>Nothing here has been bought or tested yet. Quantities are for one car.</p>
+<hr />
+<h2 id="stage-1-basic-mobility">Stage 1 — basic mobility</h2>
+<h3 id="do-you-need-a-breadboard-no">Do you need a breadboard? No.</h3>
+<p>Not for Stage 1. Every connection is pin-to-pin:</p>
+<ul>
+<li>Arduino → L298N is six signal wires plus a ground.</li>
+<li>Motors → L298N go into screw terminals.</li>
+<li>Battery → L298N goes into a screw terminal.</li>
+</ul>
+<p>A breadboard adds wobble and contact resistance for no benefit here. It
+starts earning its place at Stage 3, where several boards need to share 5 V
+and ground — see below.</p>
+<h3 id="do-you-need-resistors-no">Do you need resistors? No.</h3>
+<p>Not for Stage 1. Resistors appear at Stage 3, for one voltage divider.</p>
+<h3 id="what-you-do-need">What you do need</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Qty</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jumper wires, <strong>male-to-female</strong>, 20 cm</td>
+<td>~20</td>
+<td>Arduino headers are female sockets, L298N logic pins are male. This is the combination you need; buying only male-to-male is the usual mistake.</td>
+</tr>
+<tr>
+<td>Hook-up wire, 22 AWG, red and black</td>
+<td>~2 m</td>
+<td>Motor and battery power. Thinner than 22 AWG will heat up. Your kit includes some.</td>
+</tr>
+<tr>
+<td><strong>Soldering iron + solder</strong></td>
+<td>1</td>
+<td>See below — this is the one that stops people.</td>
+</tr>
+<tr>
+<td>Heat-shrink tubing or electrical tape</td>
+<td>—</td>
+<td>Over every soldered motor tab.</td>
+</tr>
+<tr>
+<td>Small flat screwdriver</td>
+<td>1</td>
+<td>L298N screw terminals are ~2.5 mm.</td>
+</tr>
+<tr>
+<td>Phillips screwdriver</td>
+<td>1</td>
+<td>Chassis assembly.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-soldering-iron-is-not-optional">The soldering iron is not optional</h3>
+<p>TT gear motors ship with bare metal tabs and no wires. You have to solder a
+red and a black wire to each of the four motors. There is no clip-on
+alternative that survives vibration.</p>
+<p>If you have never soldered: tin the tab, tin the wire, then touch them
+together with the iron. Keep it brief — too much heat melts the plastic
+end bell. Sleeve each joint with heat shrink, because the tabs sit right
+next to the spinning gearbox.</p>
+<h3 id="for-learning-before-any-motors">For learning, before any motors</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Qty</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 mm LED, any colour</td>
+<td>2-4</td>
+<td>Stand-ins for a motor channel</td>
+</tr>
+<tr>
+<td>220 Ω resistor, 1/4 W</td>
+<td>2-4</td>
+<td>One per LED, always</td>
+</tr>
+</tbody>
+</table>
+<p>A few cents, and they let you watch the firmware's direction logic and PWM
+on the bench before any motor or battery is involved. See
+<a href="electronics-101.html">electronics-101.md</a> section 9. An LED must always have
+a resistor in series with it — on its own it draws more than an Arduino pin
+can give and burns out.</p>
+<h3 id="motor-noise-capacitors-cheap-and-worth-doing-now">Motor noise capacitors — cheap, and worth doing now</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Qty</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1 µF (100 nF) ceramic capacitor</td>
+<td>4</td>
+<td>One soldered directly across each motor's two terminals.</td>
+</tr>
+</tbody>
+</table>
+<p>Brushed DC motors throw electrical noise back down their power wires every
+time a brush crosses a commutator segment. That noise is a common cause of
+the Arduino resetting at random, and later of the ESP32-CAM browning out
+mid-stream. A 10-cent capacitor across each motor's terminals suppresses
+most of it.</p>
+<p>Solder them at the same time as the motor wires. Retro-fitting means taking
+the chassis apart again.</p>
+<hr />
+<h2 id="stage-2-voice-control">Stage 2 — voice control</h2>
+<p>Nothing new in hardware. Voice recognition runs on the laptop and reaches
+the car over the serial link you already have.</p>
+<hr />
+<h2 id="stage-3-camera-and-autonomy">Stage 3 — camera and autonomy</h2>
+<h3 id="now-you-need-a-breadboard">Now you need a breadboard</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Qty</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mini breadboard, 170 or 400 tie points</td>
+<td>1</td>
+<td>Zip-tie or double-sided tape it to the deck.</td>
+</tr>
+</tbody>
+</table>
+<p>Two jobs it does:</p>
+<ol>
+<li><strong>Common ground and 5 V distribution.</strong> The Arduino, the ESP32-CAM, the
+   HC-SR04 and the buck converter all need to share a ground. A single
+   ground point avoids the star of daisy-chained jumpers that causes
+   intermittent faults.</li>
+<li><strong>Holding the voltage divider</strong> below.</li>
+</ol>
+<p>If you would rather make it permanent, a small piece of perfboard soldered
+up does the same job and survives vibration better.</p>
+<h3 id="now-you-need-resistors-two-of-them">Now you need resistors — two of them</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Qty</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 kΩ resistor, 1/4 W</td>
+<td>1</td>
+<td>Divider, high side</td>
+</tr>
+<tr>
+<td>2 kΩ resistor, 1/4 W</td>
+<td>1</td>
+<td>Divider, low side</td>
+</tr>
+</tbody>
+</table>
+<p>Only <strong>one</strong> of the two serial lines needs shifting:</p>
+<ul>
+<li><strong>Uno TX → ESP32-CAM RX</strong> needs the divider. The Uno drives 5 V, and the
+  ESP32's pins are 3.3 V. Feeding 5 V in stresses the pin and can damage it.
+  With 1 kΩ and 2 kΩ: <code>5 V × 2/(1+2) = 3.33 V</code>. Correct.</li>
+<li><strong>ESP32-CAM TX → Uno RX</strong> connects directly. The ATmega328P reads
+  anything above <code>0.6 × 5 V = 3.0 V</code> as HIGH, and the ESP32 drives 3.3 V.
+  That is only 0.3 V of margin, so it works but is not generous. If you see
+  corrupted characters, that line is the first suspect.</li>
+</ul>
+<pre><code>  Uno TX (5V) ----[ 1k ]----+---- ESP32-CAM RX (3.3V)
+                            |
+                          [ 2k ]
+                            |
+                           GND
+</code></pre>
+<p>A <strong>4-channel logic level converter module</strong> (BSS138 or TXS0108E, about the
+price of a coffee) replaces the divider, works in both directions, and
+removes the marginal-threshold worry on the other line. If you are buying
+anyway, buy that instead of the resistors.</p>
+<p>The <strong>HC-SR04 needs no resistors</strong> with a 5 V Arduino. Its ECHO pin outputs
+5 V, which the Uno reads directly. You would only need a divider if a 3.3 V
+board were reading it.</p>
+<h3 id="the-part-that-will-block-you-a-usb-to-serial-adapter">The part that will block you: a USB-to-serial adapter</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Qty</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USB-to-TTL serial adapter (CP2102, CH340 or FTDI)</td>
+<td>1</td>
+<td>Must support 3.3 V logic.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The ESP32-CAM has no USB port.</strong> You cannot plug it into your laptop. To
+flash it you wire an external adapter to its U0R/U0T pins, bridge <strong>GPIO0 to
+GND</strong> to put it in download mode, power-cycle it, upload, then remove the
+GPIO0 jumper and power-cycle again.</p>
+<p>The alternative is an <strong>ESP32-CAM-MB</strong> baseboard, which is the same adapter
+pre-wired with a micro-USB socket and a boot button. If you are ordering the
+camera now, order the MB baseboard with it — it is a few dollars and saves a
+lot of fiddling.</p>
+<h3 id="power">Power</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Qty</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 V buck converter (LM2596 or MP1584)</td>
+<td>1</td>
+<td>Dedicated supply for the ESP32-CAM.</td>
+</tr>
+</tbody>
+</table>
+<p>The ESP32-CAM pulls bursts of several hundred mA when the camera and Wi-Fi
+are both active. Do not run it from the Arduino's 5 V pin — the Arduino's
+regulator cannot supply that, and the dips will crash the camera.</p>
+<p>See <a href="architecture.html">architecture.md</a> section 6 for the full power layout,
+and section 2.1 for why four motors on one L298N is the open question.</p>
+<hr />
+<h2 id="test-equipment">Test equipment</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Multimeter</strong></td>
+<td>The single most useful thing you can own for this.</td>
+</tr>
+</tbody>
+</table>
+<p>You need it for three specific jobs in this project:</p>
+<ol>
+<li><strong>Continuity</strong>, before applying power, to catch a short between a motor
+   terminal and the chassis screws.</li>
+<li><strong>Measuring stall current</strong> of one motor, which decides whether one
+   L298N can carry four motors or whether you need two. See below.</li>
+<li><strong>Checking the battery under load.</strong> Four AA cells read 6 V unloaded and
+   can sag a long way with four motors pulling. A pack that reads fine at
+   rest and collapses under load looks exactly like a firmware bug.</li>
+</ol>
+<h3 id="what-stall-current-is-and-how-to-measure-it">What stall current is, and how to measure it</h3>
+<p>A motor draws current in proportion to how hard it is working:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Current</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spinning freely, no load</td>
+<td>lowest</td>
+<td>A spinning motor generates a voltage that opposes the supply (back-EMF), which limits the current.</td>
+</tr>
+<tr>
+<td>Driving the car</td>
+<td>middle</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Stalled</strong> — powered but held still</td>
+<td><strong>highest</strong></td>
+<td>No rotation means no back-EMF, so nothing limits the current except the winding's own resistance.</td>
+</tr>
+</tbody>
+</table>
+<p>So <strong>stall current is the worst case</strong>: the most a motor can ever pull. It
+happens in normal use — the car pushes against a wall, a wheel jams on a
+rug, or the motor is asked to start moving a car that is too heavy. It is
+the number a driver must survive, not the average.</p>
+<p>For a TT motor at 6 V, expect very roughly 1 A stalled against roughly
+0.15 A free-running. But the spread between cheap motors is wide, which is
+exactly why it is worth measuring your own rather than trusting a figure.</p>
+<p><strong>Why it decides the driver question.</strong> Two motors in parallel on one L298N
+channel draw the sum of their currents. If one stalls at 1.2 A, that
+channel sees 2.4 A in the worst case, against the L298N's ~2 A rating. That
+is the whole argument in <a href="architecture.html">architecture.md</a> section 2.1,
+and it turns on a number you do not have yet.</p>
+<p><strong>How to measure it:</strong></p>
+<ol>
+<li>Set the multimeter to <strong>DC amps</strong>, and move the red probe to the <strong>10 A
+   jack</strong>. Do not use the mA jack — it is fused at a few hundred mA and you
+   will blow the fuse on the first try.</li>
+<li>Wire the meter <strong>in series</strong> with one motor, so the current flows
+   through it: <code>battery + → meter → motor → motor → battery −</code>.</li>
+<li>Run it at the voltage you will actually use, not a bench 12 V.</li>
+<li>Note the free-running reading first.</li>
+<li>Grip the wheel so it cannot turn, and read the current. <strong>Hold it for
+   under a second.</strong> A stalled motor turns all that power into heat and
+   will cook its own windings if you leave it.</li>
+<li>Repeat for each of the four motors; take the highest.</li>
+</ol>
+<p>Then: <code>2 × highest stall current</code> is what one L298N channel must survive.
+Compare with 2 A and decide.</p>
+<hr />
+<h2 id="summary-what-to-buy-now-vs-later">Summary: what to buy now vs later</h2>
+<p><strong>To learn with, before anything else:</strong> 2-4 LEDs and matching 220 Ω
+resistors. Pennies, and they teach the firmware's logic safely.</p>
+<p><strong>Before Stage 1:</strong> soldering iron, solder, heat shrink, male-to-female
+jumpers, 22 AWG wire, 4 × 0.1 µF capacitors, screwdrivers, multimeter.</p>
+<p><strong>Before Stage 3:</strong> mini breadboard, USB-to-TTL adapter (or ESP32-CAM-MB),
+logic level converter or 1 kΩ + 2 kΩ, 5 V buck converter.</p>
+<p><strong>Possibly also:</strong> a second L298N or a TB6612FNG, and a larger battery pack,
+depending on what the stall-current measurement says.</p>
+  </div>
+<nav class="pager"><a class="pager-link prev" href="build-guide.html"><em>Previous</em>The build guide</a><a class="pager-link next" href="architecture.html"><em>Next</em>System architecture</a></nav>
+</article>
+</main>
+<script src="course.js"></script>
+</body>
+</html>

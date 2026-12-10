@@ -1,0 +1,552 @@
+<!doctype html>
+<!-- GENERATED FILE — do not edit by hand.
+     Edit the markdown in docs/ (or README.md), then run: python site/build.py
+     style.css and course.js are hand-written and are never overwritten. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electronics from scratch — Mini-car course</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Menu">☰</button>
+<aside id="sidebar">
+<a class="brand" href="index.html"><span class="brand-mark">⬣</span><span><strong>Mini-car</strong><em>build &amp; learn</em></span></a>
+<div class="progress-wrap"><div class="progress-bar"><i id="progress-fill"></i></div><span id="progress-label">0 of 5 read</span></div>
+<nav>
+<a class="nav-item active" href="electronics-101.html" data-slug="electronics-101"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 1</em>Electronics from scratch</span></a>
+<div class="subnav">
+<a href="#1-the-three-quantities">1. The three quantities</a>
+<a href="#2-circuits-are-loops-and-that-is-what-ground-means">2. Circuits are loops, and that is what ground means</a>
+<a href="#3-why-the-arduino-cannot-drive-a-motor">3. Why the Arduino cannot drive a motor</a>
+<a href="#4-inside-the-driver-the-h-bridge">4. Inside the driver: the H-bridge</a>
+<a href="#5-pwm-faking-an-analog-voltage">5. PWM: faking an analog voltage</a>
+<a href="#6-the-power-problems-you-will-actually-hit">6. The power problems you will actually hit</a>
+<a href="#7-serial-how-the-arduino-hears-commands">7. Serial: how the Arduino hears commands</a>
+<a href="#8-reading-the-stage-1-wiring-with-understanding">8. Reading the Stage 1 wiring with understanding</a>
+<a href="#9-what-to-actually-do-in-order">9. What to actually do, in order</a>
+<a href="#10-rules-that-will-save-you-hardware">10. Rules that will save you hardware</a>
+<a href="#glossary">Glossary</a>
+</div>
+<a class="nav-item" href="reading-diagrams.html" data-slug="reading-diagrams"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 2</em>Reading diagrams</span></a>
+<a class="nav-item" href="build-guide.html" data-slug="build-guide"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 3</em>The build guide</span></a>
+<a class="nav-item" href="bom.html" data-slug="bom"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Chapter 4</em>What to buy</span></a>
+<a class="nav-item" href="architecture.html" data-slug="architecture"><span class="tick" aria-hidden="true"></span><span class="nav-text"><em>Reference</em>System architecture</span></a>
+<a class="nav-item extra" href="3d/electronics.html" target="_blank" rel="noopener"><span class="tick ghost" aria-hidden="true"></span><span class="nav-text"><em>Interactive</em>3D model of the car ↗</span></a>
+</nav>
+</aside>
+<main>
+<article>
+  <header class="chapter-head">
+    <p class="kicker">Chapter 1 &middot; about 25 min</p>
+    <h1>Electronics from scratch</h1>
+    <p class="blurb">Voltage and current, what ground really means, why a pin cannot drive a motor, the H-bridge, PWM. Ends with exercises you can do today with only an Arduino and a USB cable.</p>
+    <label class="done-toggle">
+      <input type="checkbox" id="done" data-slug="electronics-101">
+      <span>Mark this chapter as read</span>
+    </label>
+  </header>
+  <div class="prose">
+<p>Written for someone who can program but has not done electronics. Read it
+once through, then work the exercises at the end. You can start today with
+nothing but an Arduino and a USB cable.</p>
+<p>Everything here is aimed at one goal: understanding <strong>why Stage 1 is wired
+the way it is</strong>, so the wiring table in the <a href="build-guide.html">README</a> stops
+being a magic spell you copy.</p>
+<hr />
+<h2 id="1-the-three-quantities">1. The three quantities</h2>
+<p>Electricity is easiest to picture as water in pipes.</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Unit</th>
+<th>Water analogy</th>
+<th>In this project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Voltage</strong> (V)</td>
+<td>volts</td>
+<td>Pressure</td>
+<td>6 V from the battery, 5 V logic, 3.3 V on the ESP32</td>
+</tr>
+<tr>
+<td><strong>Current</strong> (I)</td>
+<td>amps</td>
+<td>Flow rate</td>
+<td>~0.15 A per motor spinning, ~1 A stalled</td>
+</tr>
+<tr>
+<td><strong>Resistance</strong> (R)</td>
+<td>ohms</td>
+<td>How narrow the pipe is</td>
+<td>The motor windings, the resistors in a divider</td>
+</tr>
+</tbody>
+</table>
+<p>They relate by <strong>Ohm's law</strong>: <code>V = I × R</code>.</p>
+<h3 id="the-one-idea-beginners-get-backwards">The one idea beginners get backwards</h3>
+<p><strong>You supply voltage. The load decides the current.</strong></p>
+<p>A 6 V battery does not "push 2 amps into" a motor. It holds 6 V across
+whatever you connect, and that thing draws however much current it wants,
+following Ohm's law. A motor that is working hard has low effective
+resistance, so it draws a lot. A motor spinning freely draws little.</p>
+<p>This is why a power supply is rated like "5 V, 2 A": the 5 V is what it
+<em>gives</em>, the 2 A is the most it can <em>tolerate being taken</em>. Exceed it and
+the voltage sags or something burns.</p>
+<p>Almost every power problem in this project is a version of that sentence.</p>
+<hr />
+<h2 id="2-circuits-are-loops-and-that-is-what-ground-means">2. Circuits are loops, and that is what ground means</h2>
+<p>Current has to flow out of a source and back to it. A wire that goes
+somewhere and stops does nothing. Every circuit is a complete loop.</p>
+<p>The return path is called <strong>ground</strong> (GND). On your car, every board's
+ground connects together, and that shared connection does two jobs:</p>
+<ol>
+<li><strong>It completes the loops.</strong> Current from the battery through the motor
+   has to get back to the battery.</li>
+<li><strong>It is the reference for every voltage.</strong> This is the subtle one.</li>
+</ol>
+<h3 id="why-voltage-is-meaningless-without-a-reference">Why "voltage" is meaningless without a reference</h3>
+<p>Voltage is always a <em>difference between two points</em>. Saying "this pin is at
+3.3 V" is shorthand for "3.3 V higher than ground".</p>
+<p>If the Arduino and the ESP32-CAM do not share a ground, then "3.3 V" on one
+board and "3.3 V" on the other are measured against different zeros. They
+can differ by any amount. The ESP32 sends what it thinks is a clean HIGH
+and the Arduino reads noise.</p>
+<p>If you are a programmer: it is the same class of bug as two services
+exchanging timestamps without agreeing on a timezone. Both numbers are
+correct locally and meaningless together.</p>
+<p><strong>This is why "common ground" appears in every wiring instruction and why
+forgetting it causes symptoms that look like software bugs.</strong></p>
+<hr />
+<h2 id="3-why-the-arduino-cannot-drive-a-motor">3. Why the Arduino cannot drive a motor</h2>
+<p>Here is the whole reason the L298N exists.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Current</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What one Arduino pin can safely source</td>
+<td><strong>20 mA</strong></td>
+</tr>
+<tr>
+<td>Absolute maximum before damage</td>
+<td>40 mA</td>
+</tr>
+<tr>
+<td>Maximum for the whole chip, all pins together</td>
+<td>200 mA</td>
+</tr>
+<tr>
+<td>What one TT motor draws spinning freely</td>
+<td><strong>~150 mA</strong></td>
+</tr>
+<tr>
+<td>What one TT motor draws stalled</td>
+<td><strong>~1000 mA</strong></td>
+</tr>
+</tbody>
+</table>
+<p>A motor wants roughly <strong>50 times</strong> more current than a pin can give.
+Connect one directly to a pin and you destroy the pin, probably the chip.</p>
+<p>So the job splits in two:</p>
+<ul>
+<li>The <strong>Arduino decides</strong>. It outputs tiny signals: "left side forward, at
+  60% speed". These carry almost no current.</li>
+<li>The <strong>L298N does</strong>. It takes those signals and switches the battery's
+  big current through to the motors.</li>
+</ul>
+<p>The L298N is a <strong>motor driver</strong>: a device that lets a small signal control
+a large current. Nothing more conceptual than that.</p>
+<p>The battery's current never goes near the Arduino. It goes
+<code>battery → L298N → motor → L298N → battery</code>. The Arduino only whispers
+instructions from the side.</p>
+<hr />
+<h2 id="4-inside-the-driver-the-h-bridge">4. Inside the driver: the H-bridge</h2>
+<p>To make a DC motor spin the other way, you <strong>reverse the polarity</strong> across
+it. Swap its two wires and it runs backwards.</p>
+<p>Obviously you cannot swap wires while driving. So the driver contains four
+electronic switches arranged in an H shape, with the motor as the crossbar:</p>
+<pre><code>            +V (from battery)
+             |
+       +-----+-----+
+       |           |
+      S1          S3
+       |           |
+       +---[ M ]---+
+       |           |
+      S2          S4
+       |           |
+       +-----+-----+
+             |
+            GND
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Closed switches</th>
+<th>Current through motor</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1 and S4</td>
+<td>left to right</td>
+<td>Forward</td>
+</tr>
+<tr>
+<td>S2 and S3</td>
+<td>right to left</td>
+<td>Reverse</td>
+</tr>
+<tr>
+<td>None</td>
+<td>none</td>
+<td>Coast (freewheel)</td>
+</tr>
+<tr>
+<td>S2 and S4</td>
+<td>shorted together</td>
+<td>Brake</td>
+</tr>
+<tr>
+<td><strong>S1 and S2</strong></td>
+<td><strong>straight to ground</strong></td>
+<td><strong>Dead short. Destroys the driver.</strong></td>
+</tr>
+</tbody>
+</table>
+<p>That last row is called <strong>shoot-through</strong>, and it is why you never control
+the switches individually. The L298N exposes two pins per channel —
+<code>IN1</code> and <code>IN2</code> — and its internal logic guarantees it never shorts itself.</p>
+<p>That is where the direction table in the README comes from:</p>
+<table>
+<thead>
+<tr>
+<th>IN1</th>
+<th>IN2</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HIGH</td>
+<td>LOW</td>
+<td>Forward (S1 + S4)</td>
+</tr>
+<tr>
+<td>LOW</td>
+<td>HIGH</td>
+<td>Reverse (S2 + S3)</td>
+</tr>
+<tr>
+<td>LOW</td>
+<td>LOW</td>
+<td>Coast</td>
+</tr>
+</tbody>
+</table>
+<p>In the firmware, <code>setMotor()</code> is doing exactly this and nothing else:</p>
+<pre><code class="language-c">digitalWrite(inA, speed &gt; 0 ? HIGH : LOW);
+digitalWrite(inB, speed &gt; 0 ? LOW : HIGH);
+</code></pre>
+<h3 id="the-enable-pin">The enable pin</h3>
+<p>Each channel also has an <strong>enable</strong> pin, <code>ENA</code> or <code>ENB</code>. Think of it as the
+channel's master switch: LOW means the whole bridge is off regardless of
+IN1/IN2. That is the pin we feed PWM into for speed, which is the next
+section.</p>
+<p><strong>This is why you remove the ENA/ENB jumpers.</strong> The board ships with little
+plastic jumper caps tying those pins to 5 V, which means "always fully on".
+Leave them on and the motor only ever runs at full speed, ignoring your
+code. Remove them, wire those pins to the Arduino, and you control speed.</p>
+<hr />
+<h2 id="5-pwm-faking-an-analog-voltage">5. PWM: faking an analog voltage</h2>
+<p>A digital pin can only do two things: 5 V (HIGH) or 0 V (LOW). There is no
+<code>digitalWrite(pin, 2.5)</code>.</p>
+<p>So how do you run a motor at half speed? You switch the pin on and off very
+fast — about 490 times a second on the Uno — and vary the fraction of time
+it spends on. That fraction is the <strong>duty cycle</strong>.</p>
+<pre><code>100%  ████████████████████   always on    full speed
+ 75%  ███████░███████░████                
+ 50%  ██░░██░░██░░██░░██░░   half the time  about half speed
+ 25%  █░░░█░░░█░░░█░░░█░░░  
+  0%  ░░░░░░░░░░░░░░░░░░░░   always off   stopped
+</code></pre>
+<p>The motor's own inertia smooths this into steady motion; it physically
+cannot start and stop 490 times a second. It just feels an average.</p>
+<p>In code: <code>analogWrite(pin, 0..255)</code>, where 255 is 100%. The name is
+misleading — it is not analog, it is pulse-width modulation.</p>
+<p><strong>Only some pins can do it.</strong> On the Uno: <strong>3, 5, 6, 9, 10, 11</strong>, marked
+with a <code>~</code> on the board. That is why the firmware puts ENA on D9 and ENB on
+D10 and nothing else there. The direction pins do not need PWM, because
+they are only ever fully on or fully off.</p>
+<p>A programmer's framing: PWM is time-slicing a boolean to approximate a
+float.</p>
+<h3 id="deadband-why-low-numbers-do-nothing">Deadband: why low numbers do nothing</h3>
+<p>Below some duty cycle there is not enough torque to overcome the gearbox's
+own friction. The motor hums audibly and does not turn — which is bad for
+it, since current flows and nothing moves.</p>
+<p>That is what <code>MIN_PWM</code> in the firmware is for: it refuses to output a value
+in the useless range. Find your real value experimentally and set it.</p>
+<hr />
+<h2 id="6-the-power-problems-you-will-actually-hit">6. The power problems you will actually hit</h2>
+<h3 id="voltage-drop-across-the-driver">Voltage drop across the driver</h3>
+<p>The L298N is an old design built from bipolar transistors, and its switches
+are not perfect. They <strong>drop roughly 2 V</strong>.</p>
+<p>With a 4 × AA pack:</p>
+<pre><code>6 V battery − 2 V lost in the L298N = about 4 V reaching the motors
+</code></pre>
+<p>That is why the BOM flags 4 × AA as marginal for four motors. It is also
+where the heat comes from: those 2 V times the current are turned into
+warmth in that black heatsink. At 2 A that is about 4 watts of heat.</p>
+<p>Newer drivers (TB6612FNG, or anything MOSFET-based) drop a fraction of that.
+This is the single best upgrade if the car feels weak.</p>
+<h3 id="brownout-why-the-arduino-resets-when-motors-start">Brownout: why the Arduino resets when motors start</h3>
+<p>When motors kick in, they yank a large current. The battery's voltage dips
+for a moment. If the Arduino is fed from the same sagging supply and the
+voltage falls below its minimum, it <strong>reboots</strong> — mid-drive.</p>
+<p>The symptom is a car that restarts whenever it starts moving, which looks
+exactly like a software crash. It is not. Fixes: a stronger battery,
+separate supplies for logic and motors, and the capacitors below.</p>
+<h3 id="motors-are-electrically-noisy">Motors are electrically noisy</h3>
+<p>Inside a brushed motor, carbon brushes physically scrape across the
+commutator, making and breaking contact thousands of times a second. Each
+break is a tiny spark that throws electrical noise back down the power
+wires.</p>
+<p>A <strong>0.1 µF capacitor across each motor's terminals</strong> absorbs most of it.
+This is why the BOM says to solder them on while you have the iron out.</p>
+<h3 id="back-emf-and-why-you-are-already-protected">Back-EMF and why you are already protected</h3>
+<p>A motor is a coil of wire, and a coil resists sudden changes in current.
+When the driver switches a motor off, the collapsing magnetic field
+produces a brief high-voltage spike in the opposite direction — hundreds of
+volts, from a 6 V supply.</p>
+<p>Left unhandled, this destroys switching transistors. It is handled by
+<strong>flyback diodes</strong>, which give the spike a harmless path.</p>
+<p><strong>Good news: the L298N board already has them.</strong> That diode array on the
+board is exactly this. You do not need to add anything. But if you ever
+drive a motor or relay from a bare transistor, remember this section.</p>
+<hr />
+<h2 id="7-serial-how-the-arduino-hears-commands">7. Serial: how the Arduino hears commands</h2>
+<p>Serial is one wire carrying bits one after another, plus a shared ground.
+There is no clock line — both ends just agree in advance how fast the bits
+come. That agreed speed is the <strong>baud rate</strong>.</p>
+<p>If the two ends disagree, you get garbage characters. That is the <em>only</em>
+cause of the "Serial Monitor shows garbage" row in the troubleshooting
+table. The firmware says <code>Serial.begin(115200)</code>, so the Serial Monitor must
+also say 115200.</p>
+<p>Two more terms you will meet:</p>
+<ul>
+<li><strong>TX</strong> is transmit, <strong>RX</strong> is receive. They always cross: one device's
+  TX goes to the other's RX.</li>
+<li><strong>Logic level</strong> is what voltage counts as a 1. The Arduino uses 5 V, the
+  ESP32-CAM uses 3.3 V. Mismatched levels is what the resistor divider in
+  the BOM solves — but that is a Stage 3 problem.</li>
+</ul>
+<hr />
+<h2 id="8-reading-the-stage-1-wiring-with-understanding">8. Reading the Stage 1 wiring with understanding</h2>
+<p><img alt="Stage 1 wiring" src="assets/wiring-stage1.svg" /></p>
+<p>Now the table should explain itself:</p>
+<table>
+<thead>
+<tr>
+<th>Arduino</th>
+<th>L298N</th>
+<th>Why that pin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D9</td>
+<td>ENA</td>
+<td>Left speed. <strong>Must be PWM</strong> → 3/5/6/9/10/11 only</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>IN1</td>
+<td>Left direction. Plain digital is enough</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>IN2</td>
+<td>Left direction, the other half of the pair</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>ENB</td>
+<td>Right speed. <strong>Must be PWM</strong></td>
+</tr>
+<tr>
+<td>D5</td>
+<td>IN3</td>
+<td>Right direction</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>IN4</td>
+<td>Right direction</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>Shared reference, section 2. Not optional</td>
+</tr>
+</tbody>
+</table>
+<p>And the power side:</p>
+<ul>
+<li>Battery <code>+</code> and <code>−</code> into the L298N's screw terminals. <strong>The big current
+  lives entirely on this side</strong> and never touches the Arduino.</li>
+<li>ENA/ENB jumper caps removed, or speed control does nothing (section 4).</li>
+<li>Arduino powered by USB while you are at the desk. Simple and safe.</li>
+</ul>
+<p>If the diagram's conventions are unfamiliar — why some lines are thick,
+what a dot at a crossing means — see
+<a href="reading-diagrams.html">reading-diagrams.md</a>.</p>
+<hr />
+<h2 id="9-what-to-actually-do-in-order">9. What to actually do, in order</h2>
+<h3 id="today-arduino-and-usb-cable-only-no-other-parts">Today — Arduino and USB cable only, no other parts</h3>
+<ol>
+<li><strong>Install the Arduino IDE.</strong> Select Board → Arduino Uno, and the right
+   COM port. Upload <code>File → Examples → 01.Basics → Blink</code>. The onboard LED
+   on pin 13 blinks. This proves your toolchain works, which is the single
+   biggest source of wasted time later.</li>
+<li><strong>Change the delay to 100 and re-upload.</strong> You now own the edit-upload
+   loop.</li>
+<li><strong>Open the Serial Monitor</strong> (115200 baud) and run a sketch that prints.
+   Watch what happens if you set the monitor to 9600 instead — that is the
+   garbage from section 7, so you recognise it later.</li>
+<li><strong>Upload this project's <code>motor_control.ino</code> with nothing attached.</strong>
+   Nothing can be damaged; there is no motor to drive. Then:
+   - Send <code>F</code>. Nothing visible happens, but about half a second later the
+     monitor prints <code>Timeout: stopped</code>. <strong>You just watched the safety
+     watchdog work.</strong>
+   - Send <code>T</code> and watch it narrate the self-test sequence.
+   - Send <code>Q</code>. It prints <code>Rejected 'Q': stopped</code>. <strong>That is the fail-safe:
+     anything it does not understand becomes a stop.</strong></li>
+</ol>
+<p>You have now tested the entire command parser and the watchdog without
+   owning a single motor.</p>
+<h3 id="next-two-leds-and-two-220-resistors-a-few-cents">Next — two LEDs and two 220 Ω resistors (a few cents)</h3>
+<ol start="5">
+<li><strong>Make the firmware visible.</strong> Put an LED in series with a 220 Ω
+   resistor from pin D7 to GND, and another from D6 to GND. These are
+   standing in for one motor channel.
+   - Send <code>F</code>: one LED lights, the other stays dark.
+   - Send <code>B</code>: they swap. <strong>That is the H-bridge direction table from
+     section 4, in front of you.</strong>
+   - Send <code>S</code>: both dark.</li>
+<li><strong>See PWM.</strong> Move an LED to D9 (ENA) and send <code>F60</code>, <code>F150</code>, <code>F255</code>. The
+   brightness changes. That is duty cycle, and it is exactly what the motor
+   will feel.</li>
+</ol>
+<p>The resistor is needed here and not elsewhere: an LED has almost no
+   resistance of its own and would draw far more than 20 mA straight off
+   the pin. The 220 Ω limits it to a safe ~15 mA. This is Ohm's law doing
+   a real job.</p>
+<h3 id="then-the-real-hardware-in-this-order">Then — the real hardware, in this order</h3>
+<ol start="7">
+<li>One motor on the bench, not on the car. Battery, L298N, one motor. Check
+   it spins both ways.</li>
+<li>Measure stall current while you are there (<a href="bom.html">bom.md</a>). You need
+   this number.</li>
+<li>Solder wires and capacitors to all four motors. Assemble the chassis.</li>
+<li>All four motors, wheels <strong>off the ground</strong>, running the full test plan
+    in the <a href="build-guide.html">README</a>.</li>
+</ol>
+<p>Do not skip to 10. Every step above catches a specific class of fault while
+it is still cheap and obvious.</p>
+<hr />
+<h2 id="10-rules-that-will-save-you-hardware">10. Rules that will save you hardware</h2>
+<ol>
+<li><strong>Disconnect the battery before changing any wiring.</strong> Every time.</li>
+<li><strong>Check polarity twice.</strong> Reversed power is the most common way to kill
+   a board, and it is instant and permanent.</li>
+<li><strong>Never connect a motor directly to an Arduino pin.</strong> Section 3.</li>
+<li><strong>Never wire two power sources to the same rail</strong> — for example, the
+   Arduino's 5 V pin and the L298N's 5 V output. They will fight.</li>
+<li><strong>Wheels off the ground</strong> until you trust the code.</li>
+<li><strong>If something gets hot enough to be uncomfortable to touch,
+   disconnect it and find out why</strong> before continuing.</li>
+<li><strong>Smell matters.</strong> Hot plastic or sharp burning means power off, now.</li>
+</ol>
+<p>None of this is fragile — these parts are cheap and designed for learning.
+The rules above cover essentially everything that actually breaks them.</p>
+<hr />
+<h2 id="glossary">Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Back-EMF</strong></td>
+<td>Voltage a spinning motor generates against its supply. Limits current.</td>
+</tr>
+<tr>
+<td><strong>Baud rate</strong></td>
+<td>Agreed bits-per-second for a serial link. Must match on both ends.</td>
+</tr>
+<tr>
+<td><strong>Brownout</strong></td>
+<td>Supply voltage dipping low enough to reset the chip.</td>
+</tr>
+<tr>
+<td><strong>Deadband</strong></td>
+<td>PWM range too low to actually move the motor.</td>
+</tr>
+<tr>
+<td><strong>Duty cycle</strong></td>
+<td>Fraction of time a PWM signal is HIGH. Sets speed.</td>
+</tr>
+<tr>
+<td><strong>Flyback diode</strong></td>
+<td>Safety path for a motor's switch-off voltage spike. Built into the L298N.</td>
+</tr>
+<tr>
+<td><strong>Ground (GND)</strong></td>
+<td>The shared 0 V reference and the return path for current.</td>
+</tr>
+<tr>
+<td><strong>H-bridge</strong></td>
+<td>Four switches that let you reverse a motor electronically.</td>
+</tr>
+<tr>
+<td><strong>Logic level</strong></td>
+<td>The voltage that counts as a 1. 5 V on the Uno, 3.3 V on the ESP32.</td>
+</tr>
+<tr>
+<td><strong>PWM</strong></td>
+<td>Switching a pin on and off fast to approximate a middle voltage.</td>
+</tr>
+<tr>
+<td><strong>Shoot-through</strong></td>
+<td>Both switches in one H-bridge leg on at once. A dead short.</td>
+</tr>
+<tr>
+<td><strong>Stall current</strong></td>
+<td>Current drawn when a powered motor cannot turn. The worst case.</td>
+</tr>
+<tr>
+<td><strong>TX / RX</strong></td>
+<td>Transmit / receive. Always cross them between two devices.</td>
+</tr>
+</tbody>
+</table>
+  </div>
+<nav class="pager"><a class="pager-link prev" href="index.html"><em>Back to</em>Course home</a><a class="pager-link next" href="reading-diagrams.html"><em>Next</em>Reading diagrams</a></nav>
+</article>
+</main>
+<script src="course.js"></script>
+</body>
+</html>
