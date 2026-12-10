@@ -126,7 +126,8 @@ Free after this: D8, D13 and A0-A5. The firmware does not use any of them yet.
 - **Common ground** between battery, L298N, Uno and ESP32-CAM. Required.
 - **Uno** powered from USB during bench tests. When running from the battery, decide between the L298N 5 V output and a separate regulator; do not connect both.
 - **ESP32-CAM** powered from a dedicated 5 V buck converter, not from the Uno's 5 V pin. The camera and Wi-Fi draw bursts of several hundred mA.
-- **Logic levels:** the ESP32 outputs 3.3 V. Use a level shifter or a resistor divider on the Uno's RX line. Do not flash the ESP32 while the Uno is wired to the link pins.
+- **Logic levels:** the divider goes on the **Uno TX -> ESP32 RX** line (5 V down to 3.3 V), not the other way. The ESP32's 3.3 V output clears the Uno's 3.0 V input threshold, so that direction connects directly, with little margin. See [bom.md](bom.md) for the resistor values and the alternative level-converter module. Do not flash the ESP32 while the Uno is wired to the link pins.
+- **Motor noise:** solder a 0.1 uF ceramic capacitor across each motor's terminals. Brush noise is a common cause of random Arduino resets and ESP32 brownouts, and it is far easier to fit before assembly than after.
 
 ## 7. Safety
 

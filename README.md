@@ -13,6 +13,10 @@ Data flow: laptop (Python + OpenCV) -> Wi-Fi -> ESP32-CAM -> UART -> Arduino Uno
 
 Full architecture notes: [docs/architecture.md](docs/architecture.md).
 
+What to buy, stage by stage: [docs/bom.md](docs/bom.md). Short version —
+Stage 1 needs no breadboard and no resistors, but it does need a soldering
+iron, because the motors ship with bare tabs.
+
 **Interactive 3D layout:** open [docs/3d/electronics.html](docs/3d/electronics.html)
 in a browser. Drag to turn, scroll to zoom, and use the checkboxes to show
 or hide each part. Dimensions come from the published board sizes, so treat
