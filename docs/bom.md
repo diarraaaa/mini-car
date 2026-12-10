@@ -167,11 +167,52 @@ You need it for three specific jobs in this project:
 1. **Continuity**, before applying power, to catch a short between a motor
    terminal and the chassis screws.
 2. **Measuring stall current** of one motor, which decides whether one
-   L298N can carry four motors or whether you need two. That measurement is
-   an open question in the architecture doc and it needs real numbers.
+   L298N can carry four motors or whether you need two. See below.
 3. **Checking the battery under load.** Four AA cells read 6 V unloaded and
    can sag a long way with four motors pulling. A pack that reads fine at
    rest and collapses under load looks exactly like a firmware bug.
+
+### What stall current is, and how to measure it
+
+A motor draws current in proportion to how hard it is working:
+
+| State | Current | Why |
+|-------|---------|-----|
+| Spinning freely, no load | lowest | A spinning motor generates a voltage that opposes the supply (back-EMF), which limits the current. |
+| Driving the car | middle | |
+| **Stalled** — powered but held still | **highest** | No rotation means no back-EMF, so nothing limits the current except the winding's own resistance. |
+
+So **stall current is the worst case**: the most a motor can ever pull. It
+happens in normal use — the car pushes against a wall, a wheel jams on a
+rug, or the motor is asked to start moving a car that is too heavy. It is
+the number a driver must survive, not the average.
+
+For a TT motor at 6 V, expect very roughly 1 A stalled against roughly
+0.15 A free-running. But the spread between cheap motors is wide, which is
+exactly why it is worth measuring your own rather than trusting a figure.
+
+**Why it decides the driver question.** Two motors in parallel on one L298N
+channel draw the sum of their currents. If one stalls at 1.2 A, that
+channel sees 2.4 A in the worst case, against the L298N's ~2 A rating. That
+is the whole argument in [architecture.md](architecture.md) section 2.1,
+and it turns on a number you do not have yet.
+
+**How to measure it:**
+
+1. Set the multimeter to **DC amps**, and move the red probe to the **10 A
+   jack**. Do not use the mA jack — it is fused at a few hundred mA and you
+   will blow the fuse on the first try.
+2. Wire the meter **in series** with one motor, so the current flows
+   through it: `battery + → meter → motor → motor → battery −`.
+3. Run it at the voltage you will actually use, not a bench 12 V.
+4. Note the free-running reading first.
+5. Grip the wheel so it cannot turn, and read the current. **Hold it for
+   under a second.** A stalled motor turns all that power into heat and
+   will cook its own windings if you leave it.
+6. Repeat for each of the four motors; take the highest.
+
+Then: `2 × highest stall current` is what one L298N channel must survive.
+Compare with 2 A and decide.
 
 ---
 
