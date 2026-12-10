@@ -1,0 +1,76 @@
+name: Deploy course site
+
+# Rebuilds site/ from the markdown docs and publishes it to GitHub Pages.
+# Because it rebuilds, the live site always matches README.md and docs/*.md
+# even if someone forgets to run `python site/build.py` before committing.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'docs/**'
+      - 'site/**'
+      - '.github/workflows/deploy-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deploy finish rather than cancelling it half-published.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the markdown renderer
+        run: pip install markdown
+
+      - name: Build the site
+        run: python site/build.py
+
+      - name: Fail if any internal link is broken
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          site = pathlib.Path('site')
+          bad = []
+          for page in sorted(site.glob('*.html')):
+              html = page.read_text(encoding='utf-8')
+              ids = set(re.findall(r'id="([^"]+)"', html))
+              for attr, val in re.findall(r'(href|src)="([^"]+)"', html):
+                  if val.startswith(('http', 'mailto:', 'data:')):
+                      continue
+                  target, _, frag = val.partition('#')
+                  if target and not (site / target).exists():
+                      bad.append(f'{page.name}: missing {attr}="{val}"')
+                  if not target and frag and frag not in ids:
+                      bad.append(f'{page.name}: dead anchor #{frag}')
+          if bad:
+              print('\n'.join(bad))
+              sys.exit(1)
+          print('all internal links resolve')
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
